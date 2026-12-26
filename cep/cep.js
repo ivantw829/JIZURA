@@ -35,12 +35,12 @@ function connect() {
   if (ready) return Promise.resolve(true);
   if (connecting) return connecting;
   connecting = (async () => {
-    status('After Effects に接続中…（初回は数秒かかります）');
+    status('正在連線 After Effects…（第一次需要幾秒）');
     const root = extRoot();
     if ((await ev('typeof JZCEP')) !== 'object' && root) await ev('$.evalFile(File(' + JSON.stringify(root + '/jsx/host.jsx') + '))');
     const r = parse(await ev('JZCEP.init(' + JSON.stringify(root) + ')'));
     ready = !!r.ok;
-    status(ready ? `After Effects ${String(r.app || '').split('x')[0]} に接続しました` : 'After Effects に接続できませんでした: ' + r.error, !ready);
+    status(ready ? `After Effects ${String(r.app || '').split('x')[0]} 已連線` : '無法連線 After Effects：' + r.error, !ready);
     connecting = null;
     return ready;
   })();
@@ -54,19 +54,19 @@ let building = false, cancelReq = false;
 const STEP_MS = 1200;
 async function buildInAE() {
   if (building) return;
-  if (!(await connect())) { toast('After Effects に接続できませんでした'); return; }
+  if (!(await connect())) { toast('無法連線 After Effects'); return; }
   building = true; cancelReq = false; setBusy(true);
   try {
     UI.pause && UI.pause();
     const range = UI.exportRange ? UI.exportRange() : null, R = range && UI.exportRangeLines ? UI.exportRangeLines() : null;
     const plan = J.planForAE(S.plan, S.project, range), txt = JSON.stringify(plan);
-    if (!plan.cuts.length) { status('選んだ範囲にカットがありません', true); return; }
+    if (!plan.cuts.length) { status('所選範圍沒有片段', true); return; }
     const useAudio = aeAudio && (!$('aeAudioIn') || $('aeAudioIn').checked);
     const aid = useAudio ? (aeAudio.id | 0) : 0;
     const light = [...document.querySelectorAll('.ae-light')].some(el => el.checked);
     const replace = [...document.querySelectorAll('.ae-replace')].some(el => el.checked);
-    const what = R ? `${R.from + 1}${R.to > R.from ? '–' + (R.to + 1) : ''}行目・` : '';
-    status(`コンポを作成中…（${what}${plan.cuts.length} カット）`);
+    const what = R ? `第 ${R.from + 1}${R.to > R.from ? '–' + (R.to + 1) : ''} 行・` : '';
+    status(`正在建立合成…（${what}${plan.cuts.length} 片段）`);
     await new Promise(r => setTimeout(r, 30));              // let the status paint before AE starts
     let r;
     if (fs && os && pathM) {
@@ -85,44 +85,44 @@ async function buildInAE() {
         if (!r.ok || r.done) break;
         const k = r.phase === 'cuts' ? r.cuts / Math.max(1, r.total) * 0.9 : 0.9 + 0.1 * (r.eventsDone || 0) / Math.max(1, r.events || 1);
         const el = (performance.now() - t0) / 1000, left = k > 0.03 ? el / k - el : null;
-        status(`コンポを作成中… ${Math.round(k * 100)}%（${r.phase === 'cuts' ? `${r.cuts} / ${r.total} カット` : '効果を追加中'}${left != null ? `・残り約 ${Math.max(1, Math.round(left))} 秒` : ''}）`);
+        status(`正在建立合成… ${Math.round(k * 100)}%（${r.phase === 'cuts' ? `${r.cuts} / ${r.total} 片段` : '正在加入效果'}${left != null ? `・約剩 ${Math.max(1, Math.round(left))} 秒` : ''}）`);
         progress(k);
         await new Promise(res => setTimeout(res, 40));
       }
     }
     if (r.ok) {
-      let m = r.cancelled ? `中止しました：「${r.name}」は ${r.cuts} / ${r.total} カットまでです` : `「${r.name}」を作成しました（${what}${r.cuts} カット・${(+r.secs).toFixed(1)} 秒${r.audio ? '・曲入り' : ''}）`;
-      if (r.fallbacks > 0) m += ` / 近い表現で置換 ${r.fallbacks} 箇所`;
+      let m = r.cancelled ? `已中止：「${r.name}」完成到 ${r.cuts} / ${r.total} 片段` : `已建立「${r.name}」（${what}${r.cuts} 片段・${(+r.secs).toFixed(1)} 秒${r.audio ? '・含歌曲' : ''}）`;
+      if (r.fallbacks > 0) m += ` / 以相近手法替換 ${r.fallbacks} 處`;
       if (r.notesTotal > 0) m += ` / 注意 ${r.notesTotal} 件`;
-      if (r.missingFonts && r.missingFonts.length) m += ` / この PC に無い書体（${r.missingFonts.join('・')}）は近い書体で作りました。Google Fonts から入れて AE を再起動すると、同じ書体になります`;
-      if (r.fontCheck === false) m += ' / この AE（2024 より前）では書体の有無を確認できないため、スクリプト版パネルの「フォント」タブの書体（未設定なら游ゴシック・游明朝）で作りました';
-      status(m); toast(r.cancelled ? '作成を中止しました' : 'After Effects にコンポを作成しました');
+      if (r.missingFonts && r.missingFonts.length) m += ` / 這台電腦沒有的字型（${r.missingFonts.join('・')}）已改用相近字型。從 Google Fonts 安裝並重新啟動 AE 後就會相同`;
+      if (r.fontCheck === false) m += ' / 這個 AE（2024 以前）無法確認字型是否存在，已使用指令碼面板「字型」分頁的字型（未設定時為游黑體與游明體）';
+      status(m); toast(r.cancelled ? '已中止製作' : '已在 After Effects 建立合成');
       if (r.notes && r.notes.length) console.warn('JIZURA AE notes', r.notes);
-    } else { status('作成できませんでした: ' + r.error, true); toast('作成できませんでした'); }
-  } catch (e) { status('作成できませんでした: ' + (e && e.message ? e.message : e), true); }
+    } else { status('無法建立：' + r.error, true); toast('無法建立'); }
+  } catch (e) { status('無法建立：' + (e && e.message ? e.message : e), true); }
   finally { building = false; setBusy(false); progress(null); }
 }
-function cancelBuild() { if (building) { cancelReq = true; status('中止しています…（作成済みのカットで仕上げます）'); } }
+function cancelBuild() { if (building) { cancelReq = true; status('正在中止…（以已完成的片段收尾）'); } }
 async function patchCutInAE() {
   if (building) return;
-  if (!(await connect())) { toast('After Effects に接続できませんでした'); return; }
+  if (!(await connect())) { toast('無法連線 After Effects'); return; }
   building = true; setBusy(true);
   try {
     UI.pause && UI.pause();
     const range = UI.exportRange ? UI.exportRange() : null;
     const plan = J.planForAE(S.plan, S.project, range), cuts = plan.cuts || [];
-    if (!cuts.length) { status('選んだ範囲にカットがありません', true); return; }
+    if (!cuts.length) { status('所選範圍沒有片段', true); return; }
     if (plan.range && ((S.t || 0) < plan.range.t0 - 1e-3 || (S.t || 0) > plan.range.t1 + 1e-3)) {
-      status('再生位置が書き出す範囲の外にあります', true); toast('再生位置が書き出す範囲の外にあります'); return;
+      status('播放位置在輸出範圍之外', true); toast('播放位置在輸出範圍之外'); return;
     }
     const relT = (S.t || 0) - (+plan.audioOffset || 0);
     let ci = cuts.findIndex(c => relT >= c.start - 1e-4 && relT < c.end);
     if (ci < 0) { for (let i = cuts.length - 1; i >= 0; i--) if (cuts[i].start <= relT) { ci = i; break; } }
     if (ci < 0) ci = 0;
-    if (!(ci >= 0 && ci < cuts.length)) { status('この位置に更新できるカットがありません', true); return; }
+    if (!(ci >= 0 && ci < cuts.length)) { status('這個位置沒有可以更新的片段', true); return; }
     const light = [...document.querySelectorAll('.ae-light')].some(el => el.checked);
     const txt = JSON.stringify(plan);
-    status(`カット #${ci + 1} を更新中…`);
+    status(`正在更新片段 #${ci + 1}…`);
     await new Promise(r => setTimeout(r, 20));
     let r;
     if (fs && os && pathM) {
@@ -133,17 +133,17 @@ async function patchCutInAE() {
       r = parse(await ev('JZCEP.patchCutFromString(' + JSON.stringify(encodeURIComponent(txt)) + ',' + ci + ',' + light + ')'));
     }
     if (r.ok) {
-      let m = `「${r.name}」のカット #${r.cut}（${r.layer}）を更新しました（${(+r.secs).toFixed(1)} 秒）`;
-      if (r.fallbacks > 0) m += ` / 近い表現で置換 ${r.fallbacks} 箇所`;
+      let m = `已更新「${r.name}」的片段 #${r.cut}（${r.layer}），花費 ${(+r.secs).toFixed(1)} 秒`;
+      if (r.fallbacks > 0) m += ` / 以相近手法替換 ${r.fallbacks} 處`;
       if (r.notesTotal > 0) m += ` / 注意 ${r.notesTotal} 件`;
-      if (r.missingFonts && r.missingFonts.length) m += ` / この PC に無い書体（${r.missingFonts.join('・')}）は近い書体で作りました。Google Fonts から入れて AE を再起動すると、同じ書体になります`;
-      if (r.fontCheck === false) m += ' / この AE（2024 より前）では書体の有無を確認できないため、スクリプト版パネルの「フォント」タブの書体（未設定なら游ゴシック・游明朝）で作りました';
-      status(m); toast('今のカットを更新しました');
+      if (r.missingFonts && r.missingFonts.length) m += ` / 這台電腦沒有的字型（${r.missingFonts.join('・')}）已改用相近字型。從 Google Fonts 安裝並重新啟動 AE 後就會相同`;
+      if (r.fontCheck === false) m += ' / 這個 AE（2024 以前）無法確認字型是否存在，已使用指令碼面板「字型」分頁的字型（未設定時為游黑體與游明體）';
+      status(m); toast('已更新目前片段');
       if (r.notes && r.notes.length) console.warn('JIZURA AE notes', r.notes);
     } else {
-      status('更新できませんでした: ' + r.error, true); toast(r.error || '更新できませんでした');
+      status('無法更新：' + r.error, true); toast(r.error || '無法更新');
     }
-  } catch (e) { status('更新できませんでした: ' + (e && e.message ? e.message : e), true); }
+  } catch (e) { status('無法更新：' + (e && e.message ? e.message : e), true); }
   finally { building = false; setBusy(false); }
 }
 function progress(k) {
@@ -155,11 +155,11 @@ function setBusy(b) {
 }
 async function diagnose() {
   if (!(await connect())) return;
-  status('診断中…（数十秒かかることがあります）');
+  status('診斷中…（可能需要幾十秒）');
   await new Promise(r => setTimeout(r, 30));
   const r = parse(await ev('JZCEP.diagnose()'));
   if (!r.ok) { status(r.error, true); toast(r.error); return; }
-  status(`診断：エクスプレッション ${r.expressions} 個のうちエラー ${r.errors} 個${r.partial ? '（途中まで）' : ''}` + (r.path ? ` / レポート: ${r.path}` : ' / レポートを保存できませんでした（AE の環境設定「スクリプトによるファイルへの書き込み…を許可」をオンに）'));
+  status(`診斷：表達式共 ${r.expressions} 個，其中錯誤 ${r.errors} 個${r.partial ? '（只檢查一部分）' : ''}` + (r.path ? ` / 報告：${r.path}` : ' / 無法儲存報告（請在 AE 偏好設定勾選「允許指令碼寫入檔案…」）'));
 }
 
 // ---------------- song / markers from the AE timeline ----------------
@@ -167,7 +167,7 @@ async function useAEAudio() {
   if (!(await connect())) return;
   const r = parse(await ev('JZCEP.selectedAudio()'));
   if (!r.ok) { toast(r.error); status(r.error, true); return; }
-  if (!fs) { toast('このパネルでは曲ファイルを直接読めません。「曲を読み込む」から選んでください'); return; }
+  if (!fs) { toast('這個面板無法直接讀取歌曲檔，請從「匯入歌曲」選擇'); return; }
   try {
     const buf = fs.readFileSync(r.path), u8 = new Uint8Array(buf.length); u8.set(buf);
     const ok = UI.loadAudioFile ? await UI.loadAudioFile(new File([u8], r.name)) : false;
@@ -175,9 +175,9 @@ async function useAEAudio() {
       aeAudio = { id: r.id, name: r.name, start: r.start };
       document.querySelectorAll('.ae-audio-row').forEach(el => { el.hidden = false; });
       document.querySelectorAll('.ae-audio-name').forEach(el => { el.textContent = r.name; });
-      toast(`AE の「${r.name}」で拍を合わせました`);
-    } else toast('この曲ファイルは読み込めませんでした（wav / mp3 / m4a などを使ってください）');
-  } catch (e) { toast('曲ファイルを読めませんでした: ' + e.message); }
+      toast(`已依 AE 的「${r.name}」對齊節拍`);
+    } else toast('無法讀取這個歌曲檔（請使用 wav、mp3 或 m4a 等格式）');
+  } catch (e) { toast('無法讀取歌曲檔：' + e.message); }
 }
 async function useAEMarkers() {
   if (!(await connect())) return;
@@ -187,7 +187,7 @@ async function useAEMarkers() {
   r.times.slice(0, n).forEach((t, i) => { lt[i] = +(+t).toFixed(3); });
   S.project.timing.lineTimes = lt;
   UI.replan && UI.replan(); UI.syncUI && UI.syncUI(); UI.flushSave && UI.flushSave();
-  toast(`${r.source === 'layer' ? 'レイヤー' : 'コンポ'}のマーカー ${Object.keys(lt).length} 個を行の開始時刻にしました` + (r.times.length < n ? `（残り ${n - r.times.length} 行は自動）` : ''));
+  toast(`${r.source === 'layer' ? '圖層' : '合成'}的標記 ${Object.keys(lt).length} 個已設為每行的開始時間` + (r.times.length < n ? `（其餘 ${n - r.times.length} 行自動）` : ''));
 }
 
 // ---------------- UI ----------------
@@ -197,48 +197,48 @@ function inject() {
   const hb = $('btnAE');
   if (hb) {
     const nb = hb.cloneNode(true); hb.replaceWith(nb);
-    nb.textContent = 'AEでコンポを生成'; nb.title = '今の構成で After Effects にコンポを作ります'; nb.classList.add('ae-build');
+    nb.textContent = '在 AE 建立合成'; nb.title = '以目前的編排在 After Effects 建立合成'; nb.classList.add('ae-build');
     nb.addEventListener('click', buildInAE);
-    const pb = btn('btnAEPatch', '今のカットを更新', 'ghost ae-patch', patchCutInAE);
-    pb.title = '今の再生位置にある1カットだけを After Effects 側で差し替えます（カット数が同じとき・1秒未満）';
+    const pb = btn('btnAEPatch', '更新目前片段', 'ghost ae-patch', patchCutInAE);
+    pb.title = '只替換 After Effects 裡目前播放位置的這個片段（片段數相同時，不到 1 秒）';
     nb.after(pb);
   }
   // song & timing: take them from the AE timeline
   const tim = $('audioFile') && $('audioFile').closest('.row');
   if (tim) {
     const row = document.createElement('div'); row.className = 'row wrap ae-row';
-    row.append(btn('aeAudio', 'AEで選択中の曲', 'small', useAEAudio), btn('aeMarkers', 'AEのマーカーを行頭に', 'small', useAEMarkers));
-    row.querySelector('#aeAudio').title = 'AE で選択している曲のレイヤーを読み込み、拍に合わせます（コンポを作るときにその曲も入ります）';
-    row.querySelector('#aeMarkers').title = '選択レイヤー（無ければコンポ）のマーカーを、各行の開始時刻にします';
+    row.append(btn('aeAudio', 'AE 裡所選的歌曲', 'small', useAEAudio), btn('aeMarkers', '用 AE 標記對齊每行', 'small', useAEMarkers));
+    row.querySelector('#aeAudio').title = '讀取 AE 裡所選的歌曲圖層並對齊節拍（建立合成時也會放入這首歌）';
+    row.querySelector('#aeMarkers').title = '把所選圖層（沒有則用合成）的標記當作每行的開始時間';
     tim.after(row);
   }
   $('audioFile') && $('audioFile').addEventListener('change', () => { aeAudio = null; document.querySelectorAll('.ae-audio-row').forEach(el => { el.hidden = true; }); });
-  const replaceRow = '<label class="row ae-replace-row" title="前回このパネルで作ったコンポと cuts フォルダを消してから作り直します（プロジェクトパネルに古いコンポが増えません）"><input type="checkbox" class="ae-replace"><span>前のコンポを上書き</span></label>';
+  const replaceRow = '<label class="row ae-replace-row" title="先刪除這個面板上次建立的合成與 cuts 資料夾再重做（專案面板不會累積舊合成）"><input type="checkbox" class="ae-replace"><span>覆寫上次的合成</span></label>';
   // easy mode export: AE first
   const eMP4 = $('eMP4');
   if (eMP4) {
     eMP4.classList.remove('primary');
     const box = document.createElement('div'); box.className = 'ae-box';
-    box.innerHTML = '<div class="outbtns"></div><label class="row ae-audio-row" hidden><input type="checkbox" class="ae-audio-in" checked><span>曲（<span class="ae-audio-name"></span>）をコンポに入れる</span></label>' + replaceRow + '<label class="row ae-light-row" title="色ズレの複製・紙の質感・グロー・粒子・一部の画面効果を省いて、After Effects での再生を軽くします（長い曲におすすめ）"><input type="checkbox" class="ae-light"><span>軽量（AE での再生を軽く）</span></label><div class="ae-prog" hidden><i></i></div><p class="note ae-status">—</p>';
-    const ep = btn('eAEPatch', '今のカットだけ更新', 'small ae-patch', patchCutInAE);
-    ep.title = '今の再生位置にある1カットだけを After Effects 側で差し替えます（カット数が同じとき・1秒未満）';
-    box.querySelector('.outbtns').append(btn('eAEBuild', 'After Effects にコンポを作る', 'primary ae-build', buildInAE), ep, btn('eAECancel', '中止', 'small ae-cancel', cancelBuild));
+    box.innerHTML = '<div class="outbtns"></div><label class="row ae-audio-row" hidden><input type="checkbox" class="ae-audio-in" checked><span>把歌曲（<span class="ae-audio-name"></span>）放進合成</span></label>' + replaceRow + '<label class="row ae-light-row" title="省略色彩偏移的複本、紙張質感、光暈、顆粒與部分畫面效果，讓 After Effects 播放更順（建議長歌使用）"><input type="checkbox" class="ae-light"><span>輕量（讓 AE 播放更順）</span></label><div class="ae-prog" hidden><i></i></div><p class="note ae-status">—</p>';
+    const ep = btn('eAEPatch', '只更新目前片段', 'small ae-patch', patchCutInAE);
+    ep.title = '只替換 After Effects 裡目前播放位置的這個片段（片段數相同時，不到 1 秒）';
+    box.querySelector('.outbtns').append(btn('eAEBuild', '在 After Effects 建立合成', 'primary ae-build', buildInAE), ep, btn('eAECancel', '中止', 'small ae-cancel', cancelBuild));
     eMP4.closest('.outbtns').before(box);
   }
   // pro mode: an After Effects block at the top of the output tab
   const pane = document.querySelector('[data-pane="out"]');
   if (pane) {
     const box = document.createElement('div'); box.className = 'ae-box';
-    box.innerHTML = '<h3>After Effects</h3><div class="outbtns"></div><label class="row ae-audio-row" hidden><input id="aeAudioIn" type="checkbox" class="ae-audio-in" checked><span>曲（<span class="ae-audio-name"></span>）をコンポに入れる</span></label>' + replaceRow + '<label class="row ae-light-row" title="色ズレの複製・紙の質感・グロー・粒子・一部の画面効果を省いて、After Effects での再生を軽くします（長い曲におすすめ）"><input type="checkbox" class="ae-light"><span>軽量（AE での再生を軽く）</span></label><div class="ae-prog" hidden><i></i></div><p class="note ae-status">—</p><h3>動画・画像</h3>';
-    const pp = btn('aePatch', '今のカットだけ更新', 'small ae-patch', patchCutInAE);
-    pp.title = '今の再生位置にある1カットだけを After Effects 側で差し替えます（カット数が同じとき・1秒未満）';
-    box.querySelector('.outbtns').append(btn('aeBuild', 'AEでコンポを生成', 'primary ae-build', buildInAE), pp, btn('aeCancel', '中止', 'small ae-cancel', cancelBuild), btn('aeDiag', '診断レポートを保存', 'small', diagnose));
-    box.querySelector('#aeDiag').title = '最後に作ったコンポを調べて JIZURA_report.txt を保存します（うまく作れないときに送ってください）';
+    box.innerHTML = '<h3>After Effects</h3><div class="outbtns"></div><label class="row ae-audio-row" hidden><input id="aeAudioIn" type="checkbox" class="ae-audio-in" checked><span>把歌曲（<span class="ae-audio-name"></span>）放進合成</span></label>' + replaceRow + '<label class="row ae-light-row" title="省略色彩偏移的複本、紙張質感、光暈、顆粒與部分畫面效果，讓 After Effects 播放更順（建議長歌使用）"><input type="checkbox" class="ae-light"><span>輕量（讓 AE 播放更順）</span></label><div class="ae-prog" hidden><i></i></div><p class="note ae-status">—</p><h3>影片與圖片</h3>';
+    const pp = btn('aePatch', '只更新目前片段', 'small ae-patch', patchCutInAE);
+    pp.title = '只替換 After Effects 裡目前播放位置的這個片段（片段數相同時，不到 1 秒）';
+    box.querySelector('.outbtns').append(btn('aeBuild', '在 AE 建立合成', 'primary ae-build', buildInAE), pp, btn('aeCancel', '中止', 'small ae-cancel', cancelBuild), btn('aeDiag', '儲存診斷報告', 'small', diagnose));
+    box.querySelector('#aeDiag').title = '檢查最後建立的合成並儲存 JIZURA_report.txt（製作不順時可以附上）';
     pane.prepend(box);
     const m = $('btnMP4'); m && m.classList.remove('primary');
   }
   // keep the two "include the song" checkboxes in step
-  document.querySelectorAll('.ae-cancel').forEach(el => { el.hidden = true; el.title = '作成を止めます（そこまでのカットでコンポを仕上げます）'; });
+  document.querySelectorAll('.ae-cancel').forEach(el => { el.hidden = true; el.title = '停止製作（以目前完成的片段收尾）'; });
   // keep the two 軽量 and 上書き checkboxes in step (remembered in this browser)
   let lightOn = false, replaceOn = false;
   try { lightOn = localStorage.getItem('jizura.aeLight') === '1'; replaceOn = localStorage.getItem('jizura.aeReplace') === '1'; } catch (e) {}
@@ -256,13 +256,13 @@ J.saveFile = async (filename, data) => {
   const cfs = window.cep && window.cep.fs;
   if (!cfs || typeof cfs.showSaveDialogEx !== 'function' || !fs) return origSave(filename, data);
   let res;
-  try { res = cfs.showSaveDialogEx('保存', '', [filename.split('.').pop()], filename); } catch (e) { return origSave(filename, data); }
+  try { res = cfs.showSaveDialogEx('儲存', '', [filename.split('.').pop()], filename); } catch (e) { return origSave(filename, data); }
   const p = res && res.data;
   if (!p) return 'declined';
   const blob = data instanceof Blob ? data : new Blob([data]);
   const u8 = new Uint8Array(await blob.arrayBuffer());
   fs.writeFileSync(p, NodeBuffer ? NodeBuffer.from(u8) : u8);
-  toast('保存しました: ' + p);
+  toast('已儲存：' + p);
   return 'saved';
 };
 document.addEventListener('click', e => {

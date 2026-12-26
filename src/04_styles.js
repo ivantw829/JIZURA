@@ -158,6 +158,9 @@ J.resolveStyle = (project) => {
   const ov = project.colors || {};
   // base colours (background / text) replace the main scheme only
   if (ov.enabled) st.schemes[0] = Object.assign({}, st.schemes[0], pickDefined(ov, ['bg', 'fg', 'sub']));
+  // 全曲統一：每一組配色都套用，不會隨片段換回原本的顏色
+  if (ov.allBg) st.schemes = st.schemes.map(s => { const o = Object.assign({}, s, { bg: ov.allBg, paper: false }), dk = J.lum(ov.allBg) < 0.5; if (!ov.allFg && J.contrast(s.fg, ov.allBg) < 3) { o.fg = dk ? '#FFFFFF' : '#101018'; o.sub = dk ? '#C9CBE0' : '#55566A'; if (s.ink) o.ink = o.fg; } return o; });
+  if (ov.allFg) st.schemes = st.schemes.map(s => { const o = Object.assign({}, s, { fg: ov.allFg, ink: ov.allFg, sub: J.mix(ov.allFg, s.bg, 0.25) }); delete o.grad; return o; });
   // accent + chromatic ghost colours apply to every scheme; accent is re-lit per background for contrast
   if (ov.accentOn) {
     st.schemes = st.schemes.map(s => {
@@ -172,6 +175,7 @@ J.resolveStyle = (project) => {
   }
   const fo = project.fonts || {};
   for (const role of ['display', 'serif', 'body']) if (fo[role] && J.FONTS[fo[role]]) st.fonts[role] = [fo[role]];
+  if (fo.all && J.FONTS[fo.all]) for (const role of ['display', 'serif', 'body']) st.fonts[role] = [fo.all];
   if (J.keyMode(project)) keyStyle(st);
   return st;
 };

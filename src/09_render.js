@@ -56,6 +56,8 @@ class Renderer {
 
   /* main entry: draw frame at time t into ctx (canvas px = design * scale) */
   frame(ctx, plan, t, opt = {}) {
+    if (plan.layers && !opt.only && !opt.glyphLog && !opt.flat) return this.compose(ctx, plan, t, opt);   // 圖層（src/09b_layers.js）
+    const only = opt.only || null, has = k => !only || only.has(k);
     const W = plan.W, H = plan.H, scale = opt.scale || 1;
     const cw = ctx.canvas.width, ch = ctx.canvas.height;
     const fx = plan.fx, st = plan.style, fps = plan.fps;
@@ -75,7 +77,8 @@ class Renderer {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     // ---------- background ----------
     const key = plan.keyBg && J.KEY_BG && J.KEY_BG[plan.keyBg] ? plan.keyBg : null;   // 合成用: white-on-black, finished in keyFinish()
-    if (key && !opt.transparent) { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); }
+    if (!has('bg')) { /* 這一輪不畫背景 */ }
+    else if (key && !opt.transparent) { ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H); }
     else if (!opt.transparent) {
       ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, W, H);
       const g = ctx.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H / 2, Math.hypot(W, H) * 0.6);
@@ -112,7 +115,7 @@ class Renderer {
     // ---------- background graphic (per line) ----------
     // 透過PNG 前景／後景 (opt.layer): 'back' = background graphic + the decorations behind the lyrics, 'front' = the rest
     const layer = opt.transparent ? opt.layer || null : null;
-    if ((!opt.transparent || layer === 'back') && !key && mainCut && mainCut.bg && mainCut.bg !== 'none' && J.BG[mainCut.bg]) {
+    if (has('bg') && (!opt.transparent || layer === 'back') && !key && mainCut && mainCut.bg && mainCut.bg !== 'none' && J.BG[mainCut.bg]) {
       const env = this.makeEnv(ctx, plan, mainCut, sc, { pass: 'main', t: tq, lt: tq - mainCut.start, ltb: tq - mainCut.start, step, scale, allowFilter, energy, beat: beatInfo, bgOnly: true });
       ctx.save();
       try { J.BG[mainCut.bg].draw(env, mainCut.bgP || {}); } catch (e) { console.warn('bg', mainCut.bg, e); }
@@ -120,7 +123,7 @@ class Renderer {
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
     }
     // 人物素材 behind the lyrics (not on the key backgrounds, which are white-on-black for compositing)
-    const castOn = plan.cast && J.drawCast && !key && !opt.glyphLog && !opt.noCast;
+    const castOn = has('cast') && plan.cast && J.drawCast && (!key || only) && !opt.glyphLog && !opt.noCast;
     if (castOn && layer !== 'front') J.drawCast(ctx, plan, t, { depth: 'back', sc, transparent: !!opt.transparent });
     const shx = J.rs(step, 71) * shake * 16 * u, shy = J.rs(step, 72) * shake * 11 * u;
     // ---------- content passes ----------
@@ -150,7 +153,7 @@ class Renderer {
         LX.clearRect(0, 0, cw, ch); LX.setTransform(scale, 0, 0, scale, 0, 0);
       }
     }
-    for (const P of passes) {
+    for (const P of only && !only.has('text') && !only.has('decoB') && !only.has('decoF') ? [] : passes) {
       if (P.pass !== 'main' && !ghostOn) continue;
       const tp = Math.max(0, tq - P.lag);
       const cut0 = P.lag ? J.cutAt(plan, tp) : mainCut;
@@ -165,11 +168,11 @@ class Renderer {
       const env = this.makeEnv(X, plan, cut, csc, {
         pass: P.pass, passColor: P.pass === 'A' ? csc.ghostA : P.pass === 'B' ? csc.ghostB : null,
         t: tp, lt, ltb: lt + P.lag, step: Math.floor(tp / clock + 1e-6), scale, allowFilter, energy, beat: beatInfo, layer, zone: Z,
-        hideText: morphOn, glyphLog: P.pass === 'main' ? opt.glyphLog || null : null,
+        hideText: morphOn, only, elOnly: opt.elOnly || null, noTf: !!opt.noTf, glyphLog: P.pass === 'main' ? opt.glyphLog || null : null,
       });
       X.save();
       // 中央を空ける: the cut (text, decorations, its camera) is drawn in its band and clipped to it
-      if (Z) { X.beginPath(); X.rect(Z.x, Z.y, Z.w, Z.h); X.clip(); X.translate(Z.x, Z.y); }
+      if (Z) { if (!cut.el) { X.beginPath(); X.rect(Z.x, Z.y, Z.w, Z.h); X.clip(); } X.translate(Z.x, Z.y); }
       const W = env.W, H = env.H;
       // camera move for this cut (default: slow push-in)
       let cam = null;
@@ -191,7 +194,7 @@ class Renderer {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       ctx.filter = `blur(${(layerBlur * scale).toFixed(1)}px)`; ctx.drawImage(LX.canvas, 0, 0); ctx.restore();
     }
-    if (morphOn && layer !== 'back') {
+    if (morphOn && layer !== 'back' && has('text')) {
       const L = this.morphLogs(plan, mPrev, MC, cw, ch, scale, opt);
       const k = J.clamp(mlt / MC.morph.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       this.drawMorph(ctx, L, e, allowFilter);
@@ -213,7 +216,7 @@ class Renderer {
       }
     }
     // ---------- HUD ----------
-    if (plan.hud && !opt.noHud && layer !== 'back') {
+    if (plan.hud && !opt.noHud && layer !== 'back' && has('hud')) {
       const env = this.makeEnv(ctx, plan, mainCut, sc, { pass: 'main', t: tq, lt: 0, ltb: 0, step, scale, allowFilter, energy, beat: beatInfo });
       J.drawHUD(env, plan);
     }
@@ -269,7 +272,7 @@ class Renderer {
     const key = A.index + ':' + B.index + ':' + cw + 'x' + ch + ':' + scale.toFixed(4), M = this.morphCache.map;
     if (M.has(key)) return M.get(key);
     const cv = this.ensure(this.morphCv || (this.morphCv = mk(2, 2)), cw, ch), x = cv.getContext('2d');
-    const o2 = { scale, noPost: true, noHud: true, noTrans: true, noGhost: true, transparent: opt.transparent, fast: true };
+    const o2 = { scale, noPost: true, noHud: true, noTrans: true, noGhost: true, transparent: opt.transparent, fast: true, flat: true };
     const la = [], lb = [];
     this.frame(x, plan, Math.max(A.start, A.end - 1e-3), Object.assign({}, o2, { glyphLog: la }));
     this.frame(x, plan, B.start + B.morph.dur + 1e-3, Object.assign({}, o2, { glyphLog: lb }));
@@ -320,7 +323,7 @@ class Renderer {
   }
   makeEnv(ctx, plan, cut, sc, o) {
     const W = o.zone ? o.zone.w : plan.W, H = o.zone ? o.zone.h : plan.H;   // 中央を空ける: a cut lives in its side band
-    const env = Object.assign({ ctx, W, H, sc, st: plan.style, fx: plan.fx, fps: plan.fps, cut, plan }, o);
+    const env = Object.assign({ ctx, W, H, sc, st: plan.style, fx: plan.fx, fps: plan.fps, cut, plan, _o: o }, o);
     if (cut) {
       env.pIn = J.clamp(o.lt / Math.max(0.01, cut.inDur));
       env.pOut = cut.outDur > 0 ? J.clamp((o.lt - (cut.dur - cut.outDur)) / cut.outDur) : 0;
@@ -388,12 +391,22 @@ class Renderer {
   drawCut(env) {
     const cut = env.cut, L = J.LAYOUTS[cut.layout] || J.LAYOUTS.center;
     const decor = cut.decor || [];
-    if (env.layer !== 'front') for (const d of decor) { const D = J.DECOR[d.id]; if (D && D.layer === 'back') try { D.draw(env, null, d); } catch (e) { console.warn(e); } }
+    const has = k => !env.only || env.only.has(k), key = d => 'd:' + (cut.k || 0) + ':' + d.id;
+    const side = d => { const q = cut.el && cut.el[key(d)]; return (q && q.z) || (J.DECOR[d.id] || {}).layer; };
+    if (env.layer !== 'front' && has('decoB')) for (const d of decor) { const D = J.DECOR[d.id]; if (D && side(d) === 'back') this.elem(env, key(d), v => D.draw(v, D.layer === 'back' ? null : J.frameBox(v), d)); }
     if (env.layer === 'back') return null;                // 後景だけ: the lyrics and the front decorations go to the other layer
     let bb = null;
-    try { bb = L.render(env); } catch (e) { console.warn('layout', cut.layout, e); }
-    for (const d of decor) { const D = J.DECOR[d.id]; if (D && D.layer === 'front') try { D.draw(env, bb, d); } catch (e) { console.warn(e); } }
+    if (has('text')) bb = this.elem(env, 'text', v => L.render(v));
+    if (!bb && has('decoF') && (env.only || cut.el) && decor.some(d => side(d) === 'front')) bb = this.measureText(env, L);   // 歌詞在別的圖層或隱藏了：只量範圍，不畫
+    if (has('decoF')) for (const d of decor) { const D = J.DECOR[d.id]; if (D && side(d) === 'front') this.elem(env, key(d), v => D.draw(v, bb || J.frameBox(v), d)); }
     return bb;
+  }
+
+  measureText(env, L) {
+    const X = env.ctx, T = X.getTransform(); let bb = null;
+    X.save(); X.setTransform(0, 0, 0, 0, -1e5, -1e5); X.setTransform = () => {};
+    try { bb = L.render(env); } catch (e) { /* 量不到就用畫面中央 */ }
+    delete X.setTransform; X.restore(); X.setTransform(T); return bb;
   }
 
   /* 透過PNG: screen effects are written for an opaque frame (they paint the background colour, wash the whole frame,
@@ -512,7 +525,7 @@ class Renderer {
       sx.filter = `blur(${Math.max(2, Math.round(sw / 160))}px)`; sx.globalCompositeOperation = 'copy'; sx.drawImage(ctx.canvas, 0, 0, sw, sh); sx.filter = 'none'; sx.globalCompositeOperation = 'source-over';
       ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = glow * 0.55; ctx.drawImage(Sm, 0, 0, cw, ch); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
-    if (!opt.transparent && !plan.keyBg) {
+    if (!opt.transparent && !plan.keyBg && !opt.noTex) {
       // scanlines
       const scan = (st.texture.scan || 0) * (fx.texture ?? 0.6);
       if (scan > 0.03) {

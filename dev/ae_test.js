@@ -323,7 +323,7 @@ for (const jp of jsons) {
       vm.runInContext(hostSrc, env.ctx, { filename: 'cep/host.jsx' });
       env.app.project.activeItem = comp;
       const rHost = JSON.parse(env.ctx.JZCEP.patchCutFromString(encodeURIComponent(JSON.stringify(badPlan)), 0, false));
-      if (rHost.ok || String(rHost.error || '').indexOf('コンポを生成') < 0)
+      if (rHost.ok || String(rHost.error || '').indexOf('建立合成') < 0)
         total.problems.push('fxPatch: expected JZCEP.patchCutFromString to reject timing change with rebuild message, got ' + JSON.stringify(rHost));
       account(env, 'fxPatch', JZ);
     }

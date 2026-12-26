@@ -224,22 +224,22 @@ J.exportMP4 = async (o) => {
   const [w, h] = J.outputSize(project);
   const fps = plan.fps, bitrate = J.videoBitrate(w, h, fps, quality);
   const attempts = await J.videoAttempts(w, h, fps, bitrate);
-  if (!attempts.length) throw new Error('このブラウザは動画エンコード（WebCodecs）に対応していません。Chrome か Edge の最新版で開いてください。');
+  if (!attempts.length) throw new Error('這個瀏覽器不支援影片編碼（WebCodecs）。請改用最新版 Chrome 或 Edge 開啟。');
   const tried = [];
   for (let k = 0; k < attempts.length; k++) {
     const vc = attempts[k];
     try {
       if (file && k > 0) { await file.seek(0); await file.truncate(0); }
-      const r = await encodeMP4(Object.assign({}, o, { w, h, vc, note: k > 0 ? `（${vc.label}・ソフトウェアで再試行 ${k}）` : '' }));
+      const r = await encodeMP4(Object.assign({}, o, { w, h, vc, note: k > 0 ? `（${vc.label}，以軟體重試 ${k}）` : '' }));
       r.tried = tried; return r;
     } catch (e) {
-      if (signal && signal.aborted) throw new Error('キャンセルしました');
+      if (signal && signal.aborted) throw new Error('已取消');
       if (e && e.jzFatal) throw e;
       tried.push(`${vc.label}/${vc.hw}: ${e && e.message ? e.message : e}`);
       console.warn('MP4 export attempt failed', vc.codec, vc.hw, e);
     }
   }
-  const err = new Error('MP4 を書き出せませんでした。' + (file ? '' : '「大きな動画用（ファイルに直接保存）」か、') + '解像度・fps・画質を下げて試してください。詳細：' + tried.join(' ／ '));
+  const err = new Error('無法輸出 MP4。請使用' + (file ? '' : '「大型影片用（直接存成檔案）」，或') + '降低解析度、fps 或畫質再試一次。詳細：' + tried.join(' ／ '));
   err.detail = tried; throw err;
 };
 async function encodeMP4({ plan, project, audio, onProgress, signal, range, file, w, h, vc, note }) {
@@ -265,27 +265,28 @@ async function encodeMP4({ plan, project, audio, onProgress, signal, range, file
   const closeEnc = () => { try { if (venc.state !== 'closed') venc.close(); } catch (e) {} };
   try {
     for (let i = 0; i < total; i++) {
-      if (signal && signal.aborted) { closeEnc(); throw new Error('キャンセルしました'); }
+      if (signal && signal.aborted) { closeEnc(); throw new Error('已取消'); }
       if (err) throw err;
-      if (venc.state === 'closed') throw new Error('エンコーダーが停止しました');
+      if (venc.state === 'closed') throw new Error('編碼器已停止');
+      await J.mediaPrepare(plan, span.t0 + i / fps);
       R.frame(ctx, plan, span.t0 + i / fps, { scale, fadeEnd: span.t0 + span.dur });
       const vf = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       try { venc.encode(vf, { keyFrame: i % (fps * 2) === 0 }); } finally { vf.close(); }
       let spins = 0;
       // (time in the background doesn't count: a phone pauses the encoder while the page is hidden)
-      while (venc.encodeQueueSize > 4 && !err) { await new Promise(r => setTimeout(r, 2)); if (!document.hidden && ++spins > 15000) throw new Error('エンコーダーが応答しません'); }
+      while (venc.encodeQueueSize > 4 && !err) { await new Promise(r => setTimeout(r, 2)); if (!document.hidden && ++spins > 15000) throw new Error('編碼器沒有回應'); }
       // an encoder that accepts frames but never returns any has failed silently (seen with some GPU drivers)
-      if (i === Math.min(total - 1, fps * 3) && outFrames === 0) { await venc.flush(); if (!outFrames) throw new Error('エンコーダーが出力を返しません'); }
-      if (i % 3 === 0) { onProgress && onProgress(i / total, `フレーム ${i + 1}/${total}${note || ''}`); await new Promise(r => setTimeout(r, 0)); }
+      if (i === Math.min(total - 1, fps * 3) && outFrames === 0) { await venc.flush(); if (!outFrames) throw new Error('編碼器沒有輸出'); }
+      if (i % 3 === 0) { onProgress && onProgress(i / total, `畫格 ${i + 1}/${total}${note || ''}`); await new Promise(r => setTimeout(r, 0)); }
     }
     await venc.flush();
     if (err) throw err;
   } catch (e) { closeEnc(); throw e; }
-  finally { J.glyphs.maxRes = prevRes; }
+  finally { J.glyphs.maxRes = prevRes; J.mediaDone(); }
   closeEnc();
-  if (outFrames < total * 0.98) throw new Error(`動画のフレームが足りません（${outFrames}/${total}）`);
+  if (outFrames < total * 0.98) throw new Error(`影格不足（${outFrames}/${total}）`);
   if (ac) {
-    onProgress && onProgress(0.99, '音声をエンコード中');
+    onProgress && onProgress(0.99, '正在編碼音訊');
     const rs = await resample(audio.buffer, ac.sr, span.dur, span.t0, (plan.fadeOut && plan.fadeOut.audio) || 0);
     const chn = rs.numberOfChannels;
     let aChunks = 0, aEnd = 0, aErr = null;
@@ -303,22 +304,22 @@ async function encodeMP4({ plan, project, audio, onProgress, signal, range, file
     }
     await aenc.flush(); aenc.close();
     const fatal = m => { const e = new Error(m); e.jzFatal = true; return e; };    // audio problems: another video encoder won't help
-    if (aErr) throw fatal('音声のエンコードに失敗しました: ' + (aErr.message || aErr));
+    if (aErr) throw fatal('音訊編碼失敗：' + (aErr.message || aErr));
     // the encoder must have produced the whole soundtrack — otherwise report it instead of writing a silent file
-    if (!aChunks || aEnd < (Math.min(span.dur, audio.buffer.duration - span.t0) - 0.5) * 1e6) throw fatal('音声のエンコードが途中で止まりました（' + aChunks + '）。もう一度書き出してください');
+    if (!aChunks || aEnd < (Math.min(span.dur, audio.buffer.duration - span.t0) - 0.5) * 1e6) throw fatal('音訊編碼中途停止（' + aChunks + '）。請重新輸出');
   }
-  onProgress && onProgress(0.995, 'ファイルを仕上げ中');
+  onProgress && onProgress(0.995, '正在完成檔案');
   muxer.finalize();
   if (file) await file.close();
-  onProgress && onProgress(1, '完了');
+  onProgress && onProgress(1, '完成');
   const size = file ? null : store.end;
-  return { blob: file ? null : store.blob('video/mp4'), size, codec: vc.label + (vc.hw === 'prefer-software' ? '（ソフトウェア）' : ''), audio: ac ? ac.mux : null, audioWanted: !!(audio && audio.buffer && project.includeAudio !== false), width: w, height: h, toFile: !!file };
+  return { blob: file ? null : store.blob('video/mp4'), size, codec: vc.label + (vc.hw === 'prefer-software' ? '（軟體）' : ''), audio: ac ? ac.mux : null, audioWanted: !!(audio && audio.buffer && project.includeAudio !== false), width: w, height: h, toFile: !!file };
 }
 
 /* ---------- PNG sequence as ZIP (store, no compression) ---------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-const ZIP_TOO_BIG = 'ZIP が大きくなりすぎます（65,535 ファイル・4GB まで）。書き出す範囲を狭めるか、解像度を下げてください';
+const ZIP_TOO_BIG = 'ZIP 過大（最多 65,535 個檔案，4GB）。請縮小輸出範圍或降低解析度';
 class ZipWriter {
   constructor() { this.parts = []; this.central = []; this.offset = 0; }
   add(name, u8) {
@@ -362,8 +363,9 @@ J.exportPNGZip = async ({ plan, project, transparent, layers, onProgress, signal
   const zip = new ZipWriter();
   const scale = w / plan.W;
   for (let i = 0; i < total; i += every) {
-    if (signal && signal.aborted) throw new Error('キャンセルしました');
+    if (signal && signal.aborted) throw new Error('已取消');
     const name = `jizura_${String(i).padStart(5, '0')}.png`;
+    await J.mediaPrepare(plan, span.t0 + i / fps);
     for (const layer of layers ? ['back', 'front'] : [null]) {
       R.frame(ctx, plan, span.t0 + i / fps, { scale, transparent: transparent || !!layers, layer, fadeEnd: span.t0 + span.dur });
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
@@ -371,8 +373,25 @@ J.exportPNGZip = async ({ plan, project, transparent, layers, onProgress, signal
     }
     onProgress && onProgress(i / total, `PNG ${i + 1}/${total}`);
   }
-  onProgress && onProgress(1, '完了');
+  onProgress && onProgress(1, '完成');
+  J.mediaDone();
   return zip.finish();
+};
+/* 透明 MOV：PNG 編碼、32 位元，After Effects、Premiere、DaVinci Resolve 可以直接讀。only = 只輸出某一個圖層 */
+J.exportMOV = async ({ plan, project, audio, onProgress, signal, range, only = null }) => {
+  const span = J.exportSpan(plan, range), [w, h] = J.outputSize(project), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'), R = new J.Renderer(), fps = plan.fps, total = Math.max(1, Math.round(span.dur * fps)), scale = w / plan.W, W = new J.MovWriter(w, h, fps);
+  let pl = plan;
+  if (only) { const L = plan.layers || J.layersDefault(), items = Array.isArray(L.items) ? {} : L.items, st = {}; for (const id of J.LAYER_BASE) st[id] = id === only ? Object.assign({}, L.st[id], { hide: false }) : { hide: true }; pl = Object.assign({}, plan, { layers: { order: L.order.filter(id => id === only || J.LAYER_BASE.includes(id)), st, items } }); }
+  try {
+    for (let i = 0; i < total; i++) {
+      if (signal && signal.aborted) throw new Error('已取消');
+      const t = span.t0 + i / fps; await J.mediaPrepare(pl, t); R.frame(ctx, pl, t, { scale, transparent: true, fadeEnd: span.t0 + span.dur });
+      W.add(await new Promise(r => cv.toBlob(r, 'image/png'))); onProgress && onProgress(i / total, `透明 MOV ${i + 1}/${total}`);
+    }
+  } finally { J.mediaDone(); }
+  const snd = audio && audio.buffer && project.includeAudio !== false ? await resample(audio.buffer, 48000, span.dur, span.t0, (plan.fadeOut && plan.fadeOut.audio) || 0) : null;
+  onProgress && onProgress(1, '完成'); return W.finish(snd);
 };
 
 /* ---------- plan JSON for the After Effects panel ---------- */
@@ -394,7 +413,7 @@ J.planForAE = (plan, project, range) => {
   clean.version = 2;
   // 人物素材 are not part of the AE data (add the pictures in AE); the lyrics keep the areas laid out around them
   if (clean.castZones) clean.centerFree = true;
-  delete clean.cast; delete clean.castZones;
+  delete clean.cast; delete clean.castZones; delete clean.layers; for (const c of clean.cuts || []) delete c.el;
   clean.width = J.outputSize(project)[0]; clean.height = J.outputSize(project)[1];
   clean.extra = project.extra === true; clean.wa = project.wa !== false;
   if (J.setOn) for (const s of J.SET_ORDER) clean[s] = J.setOn(project, s);

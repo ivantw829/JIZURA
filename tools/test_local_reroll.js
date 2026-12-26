@@ -135,7 +135,7 @@ try {
       for (const [extra, wa, extra2, unify] of [[false, true, false, false], [true, true, false, false], [true, true, true, false], [true, true, true, true]]) {
         const mk = E => {
           const p = Object.assign(E.defaultProject(), { lyrics: LYRICS, title: 'T', artist: 'A', style, seed, extra, wa, extra2, unify });
-          return JSON.stringify(E.plan(p, null).cuts);
+          return JSON.stringify(E.plan(p, null).cuts.map(c => Object.assign({}, c, { k: undefined })));   // k：片段在這一句裡的順序，0.16 新增
         };
         if (mk(J) !== mk(JMain)) fail(`seed compat mismatch vs main: style=${style} seed=${seed} extra=${extra} extra2=${extra2} unify=${unify}`);
         checked++;

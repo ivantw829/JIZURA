@@ -1,39 +1,38 @@
 /* ============================================================
    JIZURA — editor UI for the cast (人物素材), 整句一起動 and the 星夜 set
    Runs before the editor boots: it adds its controls to the page, the editor then binds and syncs them.
-   All copy is here, in every edition's language: [ja, en, zh-Hant, zh-Hans, ko, id, vi]
+   All copy is here (Traditional Chinese)
    ============================================================ */
 (() => {
 'use strict';
 if (!document.getElementById('app')) return;
 const $ = id => document.getElementById(id), S = J.ui, api = J.uiApi;
-const LI = (l => /^ja/i.test(l) ? 0 : /^zh-hant/i.test(l) ? 2 : /^zh/i.test(l) ? 3 : /^ko/i.test(l) ? 4 : /^id/i.test(l) ? 5 : /^vi/i.test(l) ? 6 : 1)(document.documentElement.lang || 'ja');
 const T = {
-  tab: ['素材', 'Cast', '素材', '素材', '소재', 'Tokoh', 'Nhân vật'],
-  use: ['人物素材を使う', 'Use pictures', '使用人物素材', '使用人物素材', '인물 소재 사용', 'Gunakan gambar tokoh', 'Dùng ảnh nhân vật'],
-  useS: ['歌詞と一緒に配置し、書き出しにも入ります', 'Staged with the lyrics and included in exports', '和歌詞一起排版，輸出也會包含', '和歌词一起排版，导出也会包含', '가사와 함께 배치되고 내보내기에도 들어갑니다', 'Ditata bersama lirik dan ikut diekspor', 'Bố trí cùng lời hát và có trong video xuất ra'],
-  add: ['画像を追加', 'Add pictures', '加入圖片', '加入图片', '이미지 추가', 'Tambah gambar', 'Thêm ảnh'],
-  demo: ['仮の人物で試す', 'Try a stand-in', '先用替身試排', '先用替身试排', '임시 인물로 시험', 'Coba tokoh contoh', 'Thử nhân vật mẫu'],
-  note: ['背景が透明な PNG / WebP がおすすめです。画像はこのブラウザの中だけに保存され、送信されません。', 'Transparent PNG / WebP works best. Pictures stay in this browser and are never uploaded.', '建議用去背的 PNG／WebP。圖片只存在這個瀏覽器，不會上傳。', '建议用去背的 PNG／WebP。图片只存在这个浏览器，不会上传。', '배경이 투명한 PNG / WebP를 권장합니다. 이미지는 이 브라우저에만 저장되며 전송되지 않습니다.', 'PNG / WebP transparan paling cocok. Gambar hanya disimpan di browser ini dan tidak pernah diunggah.', 'Nên dùng PNG / WebP nền trong suốt. Ảnh chỉ lưu trong trình duyệt này và không bao giờ được tải lên.'],
-  reserve: ['歌詞を人物からよける', 'Keep lyrics clear of the figure', '歌詞自動讓開人物', '歌词自动让开人物', '가사가 인물을 피하게', 'Jauhkan lirik dari tokoh', 'Tránh chữ đè lên nhân vật'],
-  size: ['大きさ', 'Framing', '遠近', '远近', '크기', 'Ukuran', 'Khung hình'], auto: ['自動', 'Auto', '自動', '自动', '자동', 'Otomatis', 'Tự động'],
-  full: ['全身', 'Full', '全身', '全身', '전신', 'Penuh', 'Toàn thân'], bust: ['半身', 'Half', '半身', '半身', '상반신', 'Setengah', 'Nửa người'], close: ['アップ', 'Close', '特寫', '特写', '클로즈업', 'Dekat', 'Cận cảnh'],
-  mix: ['出し方', 'Order', '出場', '出场', '등장', 'Urutan', 'Thứ tự'], turn: ['交代で', 'In turn', '輪流', '轮流', '번갈아', 'Bergantian', 'Lần lượt'], duo: ['ときどき二人', 'Sometimes together', '偶爾雙人', '偶尔双人', '가끔 둘이', 'Kadang berdua', 'Đôi khi cả hai'],
-  tone: ['色', 'Tone', '色調', '色调', '색조', 'Nada warna', 'Tông màu'], none: ['そのまま', 'Original', '原色', '原色', '원본', 'Asli', 'Gốc'], night: ['夜', 'Night', '夜色', '夜色', '밤', 'Malam', 'Đêm'], mono: ['モノクロ', 'Mono', '黑白', '黑白', '흑백', 'Mono', 'Đơn sắc'],
-  ghost: ['影の分身', 'Shadow double', '背後分身', '背后分身', '그림자 분신', 'Bayangan ganda', 'Bóng đôi'], halo: ['背後の光', 'Back light', '背光', '背光', '후광', 'Cahaya latar', 'Ánh sáng nền'], push: ['寄り', 'Push-in', '推近', '推近', '다가가기', 'Dorong masuk', 'Tiến gần'], alpha: ['濃さ', 'Opacity', '不透明度', '不透明度', '불투명도', 'Opasitas', 'Độ đậm'],
-  line: ['この行の配置', 'This line', '這一句的排法', '这一句的排法', '이 줄의 배치', 'Baris ini', 'Dòng này'], noLine: ['歌詞の行に再生位置を合わせてください', 'Move the playhead onto a lyric line', '把播放位置移到有歌詞的地方', '把播放位置移到有歌词的地方', '재생 위치를 가사 줄에 맞추세요', 'Pindahkan posisi putar ke baris lirik', 'Đưa vị trí phát vào một dòng lời'],
-  who: ['人物', 'Figure', '人物', '人物', '인물', 'Tokoh', 'Nhân vật'], two: ['二人目', 'Second', '第二人', '第二人', '두 번째', 'Kedua', 'Người thứ hai'], no: ['なし', 'None', '無', '无', '없음', 'Tidak ada', 'Không'],
-  side: ['位置', 'Side', '位置', '位置', '위치', 'Sisi', 'Vị trí'], L: ['左', 'Left', '左', '左', '왼쪽', 'Kiri', 'Trái'], C: ['中央', 'Centre', '中', '中', '가운데', 'Tengah', 'Giữa'], R: ['右', 'Right', '右', '右', '오른쪽', 'Kanan', 'Phải'],
-  flip: ['左右反転', 'Mirror', '左右翻轉', '左右翻转', '좌우 반전', 'Cermin', 'Lật ngang'], front: ['文字の手前', 'In front of text', '放在字前面', '放在字前面', '글자 앞에', 'Di depan teks', 'Trước chữ'], off: ['この行は出さない', 'Hide on this line', '這句不出現', '这句不出现', '이 줄에서 숨김', 'Sembunyikan di baris ini', 'Ẩn ở dòng này'],
-  reset: ['この行を自動に戻す', 'Back to automatic', '這句恢復自動', '这句恢复自动', '이 줄을 자동으로', 'Kembali otomatis', 'Về tự động'], drag: ['プレビュー上でドラッグすると動かせます。ホイールで大きさ、ダブルクリックで元に戻ります。', 'Drag the figure in the preview to move it; wheel to scale, double-click to reset.', '在預覽畫面直接拖曳人物；滾輪調大小，連點兩下還原。', '在预览画面直接拖动人物；滚轮调大小，双击还原。', '미리보기에서 드래그해 옮기고, 휠로 크기 조절, 더블클릭으로 되돌립니다.', 'Seret tokoh di pratinjau; roda untuk ukuran, klik ganda untuk mengembalikan.', 'Kéo nhân vật trong khung xem trước; lăn chuột để đổi cỡ, nhấp đúp để đặt lại.'],
-  del: ['削除', 'Remove', '移除', '移除', '삭제', 'Hapus', 'Xóa'], missing: ['画像がありません', 'Picture missing', '找不到圖片', '找不到图片', '이미지 없음', 'Gambar hilang', 'Thiếu ảnh'],
-  bad: ['この画像は読み込めませんでした', 'This picture could not be read', '無法讀取這張圖片', '无法读取这张图片', '이 이미지를 읽을 수 없습니다', 'Gambar ini tidak dapat dibaca', 'Không đọc được ảnh này'], max: ['素材は 12 枚までです', 'Up to 12 pictures', '最多 12 張素材', '最多 12 张素材', '최대 12장까지', 'Maksimal 12 gambar', 'Tối đa 12 ảnh'],
-  whole: ['フレーズをまとめて動かす', 'Move phrases as one', '整句一起動', '整句一起动', '구절을 한 덩어리로', 'Gerakkan frasa utuh', 'Chuyển động cả cụm'], wholeS: ['一文字ずつの登場、跳ね返り、強い揺れを選びません', 'No letter-by-letter entrances, bounces or hard shakes', '不會抽到逐字出現、回彈和劇烈晃動', '不会抽到逐字出现、回弹和剧烈晃动', '한 글자씩 등장, 튕김, 강한 흔들림을 고르지 않습니다', 'Tanpa huruf satu per satu, pantulan, atau guncangan keras', 'Không hiện từng chữ, không nảy, không rung mạnh'],
-  star: ['星夜の部品を使う', 'Use Starry parts', '使用星夜零件', '使用星夜零件', '별밤 부품 사용', 'Gunakan bagian Starry', 'Dùng bộ Starry'], starS: ['長い星、太い明朝、まとまって動く文字（「★」印・約30）', 'Long stars, heavy serif, whole-phrase motion (marked ★, about 30)', '長星芒、粗明體、整句移動（「★」標記，約 30 種）', '长星芒、粗宋体、整句移动（「★」标记，约 30 种）', '긴 별, 굵은 명조, 구절 단위 움직임(★ 표시, 약 30개)', 'Bintang panjang, serif tebal, gerak frasa (bertanda ★, sekitar 30)', 'Sao dài, chữ có chân đậm, chuyển động cả cụm (dấu ★, khoảng 30)'],
-  more: ['ほかの部品セット', 'More part sets', '其他零件組', '其他零件组', '다른 부품 세트', 'Set bagian lain', 'Các bộ khác'],
-  center: ['「中央を空ける」がオンの間、人物素材は表示されません', 'Pictures are hidden while “Keep the centre free” is on', '開啟「中央留空」時不會顯示人物素材', '开启“中央留空”时不会显示人物素材', '“가운데 비우기”가 켜져 있으면 표시되지 않습니다', 'Gambar disembunyikan saat “bagian tengah kosong” aktif', 'Ảnh bị ẩn khi bật “chừa trống ở giữa”'],
+  tab: '素材',
+  use: '使用人物素材',
+  useS: '和歌詞一起排版，輸出也會包含',
+  add: '加入圖片',
+  demo: '先用替身試排',
+  note: '建議用去背的 PNG／WebP。圖片只存在這個瀏覽器，不會上傳。',
+  reserve: '歌詞自動讓開人物',
+  size: '遠近', auto: '自動',
+  full: '全身', bust: '半身', close: '特寫',
+  mix: '出場', turn: '輪流', duo: '偶爾雙人',
+  tone: '色調', none: '原色', night: '夜色', mono: '黑白',
+  ghost: '背後分身', halo: '背光', push: '推近', alpha: '不透明度',
+  line: '這一句的排法', noLine: '把播放位置移到有歌詞的地方',
+  who: '人物', two: '第二人', no: '無',
+  side: '位置', L: '左', C: '中', R: '右',
+  flip: '左右翻轉', front: '放在字前面', off: '這句不出現',
+  reset: '這句恢復自動', drag: '在預覽畫面點一下人物，就能拖曳、縮放和旋轉。',
+  del: '移除', missing: '找不到圖片',
+  bad: '無法讀取這張圖片', max: '最多 12 張素材',
+  whole: '整句一起動', wholeS: '不會抽到逐字出現、回彈和劇烈晃動',
+  star: '使用星夜零件', starS: '長星芒、粗明體、整句移動（「★」標記，約 30 種）',
+  more: '其他零件組',
+  center: '開啟「中央留空」時不會顯示人物素材',
 };
-const t = k => T[k][LI], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const t = k => T[k], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 J.castText = t;
 
 /* ---------------- page ---------------- */
@@ -58,8 +57,7 @@ ${['ghost', 'halo', 'push', 'alpha'].map(k => `<label class="cast-row"><span>${t
 <div class="cast-row"><span>${t('side')}</span>${seg('lside', ['L', 'C', 'R'])}</div><div class="cast-row"><span>${t('size')}</span>${seg('lsize', ['full', 'bust', 'close'])}</div>
 <div class="cast-flags">${['flip', 'front', 'off'].map(k => `<label><input type="checkbox" data-line="${k}"> ${t(k)}</label>`).join('')}</div>
 <button type="button" id="castReset" class="ghost small">${t('reset')}</button><p class="hint">${t('drag')}</p></div></div>`;
-const place = () => { const to = $('app').classList.contains('is-easy') ? easy : pane; if (P.parentNode !== to) to.append(P); };
-place(); new MutationObserver(place).observe($('app'), { attributes: true, attributeFilter: ['class'] });
+pane.append(P);
 
 /* ---------------- state ---------------- */
 const cast = () => S.project.cast || (S.project.cast = J.castDefault());
@@ -70,7 +68,7 @@ const apply = () => { api.replan(); api.commit(); };
 function setLine(li, patch, quick) {
   if (li < 0) return; const ov = S.project.overrides, o = Object.assign({}, ov[li]), c = J.castLineClean(Object.assign({}, o.cast, patch));
   if (c) o.cast = c; else delete o.cast; if (Object.keys(o).length) ov[li] = o; else delete ov[li];
-  if (quick) { const s = shotOf(li); if (s) Object.assign(s, { dx: (c && c.dx) || 0, dy: (c && c.dy) || 0, k: (c && c.k) || 1 }); S.need = true; } else apply();
+  if (quick) { const s = shotOf(li); if (s) Object.assign(s, { dx: (c && c.dx) || 0, dy: (c && c.dy) || 0, k: (c && c.k) || 1, r: (c && c.r) || 0 }); S.need = true; } else apply();
 }
 const newId = () => { const a = new Uint8Array(5); crypto.getRandomValues(a); return 'c' + Array.from(a, b => b.toString(36).padStart(2, '0')).join('').slice(0, 9); };
 const decode = async blob => { const u = URL.createObjectURL(blob); try { const im = new Image(); im.src = u; await im.decode(); return im; } finally { setTimeout(() => URL.revokeObjectURL(u), 2000); } };
@@ -87,7 +85,7 @@ async function addFiles(files) {
   }
   if (n) { C.on = true; apply(); }
 }
-J.castAddFiles = addFiles;
+J.castAddFiles = addFiles; J.castSetLine = setLine; J.castApply = apply; J.castPanel = P;
 /* a saved project carries its pictures, so it opens the same on another computer */
 J.castEmbed = async p => {
   const it = p.cast && p.cast.items ? p.cast.items.filter(i => !i.demo) : []; if (!it.length) return p; const data = {};
@@ -140,21 +138,6 @@ P.querySelectorAll('[data-cast]').forEach(e => { e.addEventListener('pointerdown
 P.querySelectorAll('[data-line]').forEach(e => e.addEventListener('change', () => { api.remember(); setLine(line(), { [e.dataset.line]: e.checked || undefined }); }));
 $('castWho').addEventListener('change', e => { api.remember(); setLine(line(), { who: e.target.value || undefined }); }); $('castTwo').addEventListener('change', e => { api.remember(); setLine(line(), { two: e.target.value || undefined }); });
 $('castReset').addEventListener('click', () => { api.remember(); const o = S.project.overrides[line()]; if (o) { delete o.cast; if (!Object.keys(o).length) delete S.project.overrides[line()]; } apply(); });
-
-/* ---------------- the figure on the preview: drag, wheel, double-click ---------------- */
-const view = $('view');
-const at = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S.plan.W, (e.clientY - r.top) / r.height * S.plan.H]; };
-function hit(e) {
-  if (!S.plan || !active() || S.exporting || S.tap) return null; const s = J.castShotAt(S.plan, S.t); if (!s) return null; const [x, y] = at(e);
-  for (const [id, b] of [[s.who, false], [s.two, true]]) { const a = id && J.castArt(id); if (!a) continue; const p = J.castPose(s, a, S.plan.W, S.plan.H, b); if (x > p.x - p.w / 2 && x < p.x + p.w / 2 && y > p.y && y < p.y + p.h) return s; }
-  return null;
-}
-let drag = null, wheelT = 0;
-view.addEventListener('pointerdown', e => { const s = e.button === 0 && hit(e); if (!s) return; e.preventDefault(); api.remember(); drag = { s, p: at(e), dx: s.dx, dy: s.dy, moved: false }; view.setPointerCapture(e.pointerId); });
-view.addEventListener('pointermove', e => { if (!drag) { if (e.pointerType === 'mouse') view.style.cursor = hit(e) ? 'grab' : ''; return; } const [x, y] = at(e), dx = (x - drag.p[0]) / S.plan.W, dy = (y - drag.p[1]) / S.plan.H; if (!drag.moved && Math.hypot(dx, dy) < 0.004) return; drag.moved = true; view.style.cursor = 'grabbing'; setLine(drag.s.line, { dx: +(drag.dx + dx).toFixed(4), dy: +(drag.dy + dy).toFixed(4) }, true); });
-const drop = () => { if (!drag) return; const m = drag.moved; drag = null; view.style.cursor = ''; if (m) apply(); }; view.addEventListener('pointerup', drop); view.addEventListener('pointercancel', drop);
-view.addEventListener('wheel', e => { const s = hit(e); if (!s || S.playing) return; e.preventDefault(); if (!wheelT) api.remember(); setLine(s.line, { k: +J.clamp(s.k * Math.exp(-e.deltaY * 0.0012), 0.3, 3).toFixed(3) }, true); clearTimeout(wheelT); wheelT = setTimeout(() => { wheelT = 0; apply(); }, 350); }, { passive: false });
-view.addEventListener('dblclick', e => { const s = hit(e); if (!s) return; api.remember(); setLine(s.line, { dx: undefined, dy: undefined, k: undefined }); });
 
 /* ---------------- timeline lane: one block per shot ---------------- */
 J.castLane = (x, { X, w, y, h, dpr }) => {

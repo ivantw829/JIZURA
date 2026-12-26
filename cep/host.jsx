@@ -97,7 +97,7 @@ var JZCEP = (function () {
         job = null; jobT0 = new Date().getTime();
         try { C = core(); } catch (e0) { return fail('engine: ' + e0.toString()); }
         try { plan = C.parse(s); } catch (e1) { return fail('JSON: ' + e1.toString()); }
-        if (!plan || !plan.cuts || !plan.style) return fail('JIZURA の構成データではありません');
+        if (!plan || !plan.cuts || !plan.style) return fail('這不是 JIZURA 的編排資料');
         if (!C.start) return fail('engine: jizura_core.jsx is too old — reinstall the panel');
         var au = audioId ? findItem(audioId) : null, err = null, off = +plan.audioOffset || 0;
         var title = String(plan.title || 'lyric').substr(0, 20);
@@ -124,13 +124,13 @@ var JZCEP = (function () {
         try { C = core(); } catch (e0) { return fail('engine: ' + e0.toString()); }
         if (!C.patchCut) return fail('engine: jizura_core.jsx is too old — reinstall the panel');
         try { plan = C.parse(s); } catch (e1) { return fail('JSON: ' + e1.toString()); }
-        if (!plan || !plan.cuts || !plan.style) return fail('JIZURA の構成データではありません');
+        if (!plan || !plan.cuts || !plan.style) return fail('這不是 JIZURA 的編排資料');
         var ac = activeComp();
         var comp = (ac && ac !== lastComp && isJizuraComp(ac)) ? ac : (aliveItem(lastComp) ? lastComp : ac);
-        if (!comp) return fail('先にこのパネルでコンポを作るか、更新したい JIZURA コンポを開いてください');
+        if (!comp) return fail('請先用這個面板建立合成，或開啟要更新的 JIZURA 合成');
         if (lastPlan && comp === lastComp && lastPlan.cuts) {
             if (lastPlan.cuts.length !== plan.cuts.length)
-                return fail('カット数が変わっているため、一度「コンポを生成」を実行してください');
+                return fail('片段數已改變，請先執行一次「建立合成」');
             var badTiming = (lastPlan.keyBg || null) !== (plan.keyBg || null) ||
                 !!lastPlan.centerFree !== !!plan.centerFree ||
                 (+lastPlan.audioOffset || 0) !== (+plan.audioOffset || 0);
@@ -145,7 +145,7 @@ var JZCEP = (function () {
                     if ((onx && onx.trans || null) !== (nnx && nnx.trans || null)) badTiming = true;
                 }
             }
-            if (badTiming) return fail('カットの時刻・つなぎ・背景設定が変わっているため、一度「コンポを生成」を実行してください');
+            if (badTiming) return fail('片段的時間、轉場或背景設定已改變，請先執行一次「建立合成」');
         }
         var t0 = new Date().getTime(), res = null, err = null;
         var fld = (comp === lastComp && aliveItem(lastFolder)) ? lastFolder : null;
@@ -155,10 +155,10 @@ var JZCEP = (function () {
         finally { app.endUndoGroup(); }
         if (err) return fail(err);
         if (!res || !res.ok) {
-            if (res && res.reason === 'count') return fail('カット数が変わっているため、一度「コンポを生成」を実行してください');
-            if (res && res.reason === 'timing') return fail('カットの時刻・つなぎ・背景設定が変わっているため、一度「コンポを生成」を実行してください');
-            if (res && res.reason === 'missing') return fail('このカットに対応するレイヤーが見つかりません（一度「コンポを生成」を実行してください）');
-            return fail('このカットを更新できませんでした');
+            if (res && res.reason === 'count') return fail('片段數已改變，請先執行一次「建立合成」');
+            if (res && res.reason === 'timing') return fail('片段的時間、轉場或背景設定已改變，請先執行一次「建立合成」');
+            if (res && res.reason === 'missing') return fail('找不到對應這個片段的圖層（請先執行一次「建立合成」）');
+            return fail('無法更新這個片段');
         }
         lastComp = comp; if (res.folder) lastFolder = res.folder; lastPlan = plan;
         var log = C.log() || [], notes = [];
@@ -167,7 +167,7 @@ var JZCEP = (function () {
             fallbacks: C.fallbacks(), notes: notes, notesTotal: log.length, missingFonts: C.missingFonts ? C.missingFonts() : [], fontCheck: !(C.fontCheckUnavailable && C.fontCheckUnavailable()) });
     }
     function step(ms) {
-        if (!job) return fail('生成中のコンポがありません');
+        if (!job) return fail('沒有正在製作的合成');
         var C = core(), err = null;
         app.beginUndoGroup('JIZURA');
         try { job.step(ms > 0 ? ms : 1200); }
@@ -211,19 +211,19 @@ var JZCEP = (function () {
         // the audio file behind the selected layer of the active comp (the panel analyses it for beats)
         selectedAudio: function () {
             var c = activeComp();
-            if (!c) return fail('コンポを開いて、曲のレイヤーを選択してください');
+            if (!c) return fail('請開啟合成並選擇歌曲圖層');
             var L = audioLayerOf(c);
-            if (!L) return fail('曲（音声ファイル）のレイヤーを選択してください');
+            if (!L) return fail('請選擇歌曲（音訊檔）的圖層');
             return str({ ok: true, id: L.source.id, name: L.source.name, path: L.source.file.fsName, start: L.startTime, comp: c.name });
         },
         // marker times → line start times (seconds from the start of the song)
         markers: function (audioId) {
             var c = activeComp();
-            if (!c) return fail('コンポを開いてください');
+            if (!c) return fail('請開啟合成');
             var L = c.selectedLayers.length ? c.selectedLayers[0] : null, mk = null, src = 'comp', i;
             try { if (L && L.property('ADBE Marker').numKeys > 0) { mk = L.property('ADBE Marker'); src = 'layer'; } } catch (e) {}
             if (!mk) mk = c.markerProperty;
-            if (!mk || mk.numKeys < 1) return fail('マーカーが見つかりません（曲のレイヤーかコンポにマーカーを打ってください）');
+            if (!mk || mk.numKeys < 1) return fail('找不到標記（請在歌曲圖層或合成上加標記）');
             var A = audioLayerOf(c);
             if (!A && audioId) {
                 for (i = 1; i <= c.numLayers; i++) {
@@ -234,11 +234,11 @@ var JZCEP = (function () {
             for (i = 1; i <= mk.numKeys; i++) t.push(Math.max(0, mk.keyTime(i) - off));
             return str({ ok: true, source: src, times: t, offset: off });
         },
-        buildFromFile: function (path, audioId) { var s = readTemp(path); return s == null ? fail('構成データの一時ファイルが見つかりません') : build(s, audioId); },
+        buildFromFile: function (path, audioId) { var s = readTemp(path); return s == null ? fail('找不到編排資料的暫存檔') : build(s, audioId); },
         buildFromString: function (enc, audioId) { return build(decodeURIComponent(enc), audioId); },
-        startFromFile: function (path, audioId, light, overwrite) { var s = readTemp(path); return s == null ? fail('構成データの一時ファイルが見つかりません') : start(s, audioId, light, overwrite); },
+        startFromFile: function (path, audioId, light, overwrite) { var s = readTemp(path); return s == null ? fail('找不到編排資料的暫存檔') : start(s, audioId, light, overwrite); },
         startFromString: function (enc, audioId, light, overwrite) { return start(decodeURIComponent(enc), audioId, light, overwrite); },
-        patchCutFromFile: function (path, ci, light) { var s = readTemp(path); return s == null ? fail('構成データの一時ファイルが見つかりません') : patchCut(s, ci, light); },
+        patchCutFromFile: function (path, ci, light) { var s = readTemp(path); return s == null ? fail('找不到編排資料的暫存檔') : patchCut(s, ci, light); },
         patchCutFromString: function (enc, ci, light) { return patchCut(decodeURIComponent(enc), ci, light); },
         step: function (ms) { return step(ms); },
         cancel: function () { if (job) job.cancelled = true; return str({ ok: true }); },
@@ -246,7 +246,7 @@ var JZCEP = (function () {
         diagnose: function () {
             var C; try { C = core(); } catch (e0) { return fail(e0.toString()); }
             var ok = false; try { ok = !!(lastComp && lastComp.name); } catch (e) { ok = false; }
-            if (!ok) return fail('先にこのパネルでコンポを作ってください');
+            if (!ok) return fail('請先用這個面板建立合成');
             var r = C.diagnose(lastComp, lastPlan, 120), path = C.saveReport(r.text);
             return str({ ok: true, errors: r.errors, expressions: r.expressions, partial: r.partial, path: path });
         }

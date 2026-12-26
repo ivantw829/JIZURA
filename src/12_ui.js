@@ -6,7 +6,7 @@
 if (!document.getElementById('app')) return;          // engine-only pages (tests)
 const $ = id => document.getElementById(id);
 const LS_KEY = 'jizura.project.v1';
-const HUD_CHARS = '0123456789:./-_()【】・No.LYRICRECUNTITLEDXYlinebpminterlude—─／ ';
+const HUD_CHARS = '0123456789:./-_()【】、No.LYRICRECUNTITLEDXYlinebpminterlude—─／ ';
 const ICON = {
   dice: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="2"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/><circle cx="10.5" cy="5.5" r="1" fill="currentColor"/><circle cx="5.5" cy="10.5" r="1" fill="currentColor"/></svg>',
   lock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>',
@@ -18,12 +18,11 @@ const ICON = {
 const S = { project: null, plan: null, audio: null, renderer: new J.Renderer(), playing: false, t: 0, t0: 0, loop: 'all', loopHold: null, need: true, exporting: null, tap: null, slow: false, lineEls: [], titleEl: null, selLines: new Set(), lastSelLine: -1, copyKind: 'motion', copyScope: 'part', curLine: -2 };
 const LOOP_CYCLE = ['all', 'line', 'cut', false];
 const LOOP_COPY = {
-  all:  { ja: 'ループ', en: 'Loop', titleJa: '全体を繰り返し', titleEn: 'Loop the whole piece' },
-  line: { ja: '行ループ', en: 'Line loop', titleJa: 'この行を繰り返し', titleEn: 'Loop this line' },
-  cut:  { ja: 'カットループ', en: 'Cut loop', titleJa: 'このカットを繰り返し', titleEn: 'Loop this cut' },
-  off:  { ja: 'ループ', en: 'Loop', titleJa: '繰り返しなし', titleEn: 'No loop' },
+  all:  { ja: '循環', en: 'Loop', titleJa: '重複播放整首', titleEn: 'Loop the whole piece' },
+  line: { ja: '行循環', en: 'Line loop', titleJa: '重複播放這一行', titleEn: 'Loop this line' },
+  cut:  { ja: '片段循環', en: 'Cut loop', titleJa: '重複播放這個片段', titleEn: 'Loop this cut' },
+  off:  { ja: '循環', en: 'Loop', titleJa: '不循環', titleEn: 'No loop' },
 };
-const isEn = () => document.documentElement.lang === 'en';
 function cutAround(t) {
   const c = J.cutAt(S.plan, t);
   if (c) return c;
@@ -59,9 +58,8 @@ function syncLoopBtn() {
   const b = $('btnLoop'); if (!b) return;
   const key = S.loop || 'off';
   const copy = LOOP_COPY[key] || LOOP_COPY.off;
-  const en = isEn();
-  b.textContent = en ? copy.en : copy.ja;
-  b.title = en ? copy.titleEn : copy.titleJa;
+  b.textContent = copy.ja;
+  b.title = copy.titleJa;
   b.setAttribute('aria-pressed', String(!!S.loop));
   b.dataset.mode = key;
   refreshLoopHold();
@@ -96,7 +94,7 @@ function initVolume() {
   let v = 0.8, m = false;
   try { const o = JSON.parse(localStorage.getItem('jizura.previewVolume') || 'null'); if (o) { v = +o.v; m = !!o.m; } } catch (e) {}
   if (!(v >= 0 && v <= 1)) v = 0.8;
-  const show = () => { el.value = Math.round(AP.vol * 100); mb.textContent = AP.muted || AP.vol === 0 ? '消音' : '音量'; mb.setAttribute('aria-pressed', String(AP.muted)); el.title = '音量 ' + Math.round(AP.vol * 100) + '%'; };
+  const show = () => { el.value = Math.round(AP.vol * 100); mb.textContent = AP.muted || AP.vol === 0 ? '靜音' : '音量'; mb.setAttribute('aria-pressed', String(AP.muted)); el.title = '音量 ' + Math.round(AP.vol * 100) + '%'; };
   const save = () => { try { localStorage.setItem('jizura.previewVolume', JSON.stringify({ v: AP.vol, m: AP.muted })); } catch (e) {} };
   AP.setVol(v, m); show();
   el.addEventListener('input', () => { AP.setVol(el.value / 100, false); show(); save(); });
@@ -149,7 +147,9 @@ function mergeProject(p) {
   o.themeId = p && typeof p.themeId === 'string' && J.THEMES && J.THEMES[p.themeId] ? p.themeId : null;
   o.cast = p && p.cast ? J.castClean(p.cast) : null; o.whole = !!(p && p.whole === true);
   for (const v of Object.values(o.overrides)) if (v.cast) { const c = J.castLineClean(v.cast); if (c) v.cast = c; else delete v.cast; }
-  delete o.castData;
+  for (const v of Object.values(o.overrides)) if (v.el) { const c = J.elClean(v.el); if (c) v.el = c; else delete v.el; }
+  o.layers = J.layersClean(p && p.layers);
+  delete o.castData; delete o.mediaData;
   o.fonts = {};
   for (const [role, k] of Object.entries((p && p.fonts) || {})) if (typeof k === 'string' && J.FONTS[k] && /^[\w-]+$/.test(role)) o.fonts[role] = k;
   return o;
@@ -167,15 +167,15 @@ function migrateOrder(o, p) {
     o.exportRange = idx.length ? { from: Math.min(...idx), to: Math.max(...idx) } : null;
   }
 }
-const SET_UI = { horror: { name: 'ホラー', badge: 'ホ' }, typo: { name: '文字PV系', badge: '文' }, kinetic: { name: 'キネティック', badge: 'キ' }, extra2: { name: '追加分2', badge: '追2' }, star: { name: J.STAR_THEME, badge: '★' } };
+const SET_UI = { horror: { name: '恐怖', badge: '恐' }, typo: { name: '文字排版', badge: '文' }, kinetic: { name: '動態文字', badge: '動' }, extra2: { name: '新增 2', badge: '追2' }, star: { name: J.STAR_THEME, badge: '★' } };
 function setBadges(d) {
-  return (d && d.extra ? '<span class="set-badge ex" title="最初の公開版のあとに追加">追加</span>' : '') + (d && d.wa ? '<span class="set-badge" title="和風の演出">和</span>' : '')
+  return (d && d.extra ? '<span class="set-badge ex" title="首次公開版之後新增">新增</span>' : '') + (d && d.wa ? '<span class="set-badge" title="和風效果">和</span>' : '')
     + (d && d.set && SET_UI[d.set] ? `<span class="set-badge set-${d.set}" title="${SET_UI[d.set].name}">${SET_UI[d.set].badge}</span>` : '')
     + (d && d.x2 && d.set !== 'extra2' ? `<span class="set-badge set-extra2" title="${SET_UI.extra2.name}">${SET_UI.extra2.badge}</span>` : '');
 }
 function loadLocal() { try { const s = localStorage.getItem(LS_KEY); if (s) return mergeProject(JSON.parse(s)); } catch (e) {} const p = mergeProject(null); return J.castStarter && !window.__adobe_cep__ ? J.castStarter(p) : p; }
 let saveTimer = 0;
-function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 700); }
+function autosave() { clearTimeout(UN.timer); UN.timer = setTimeout(unMark, 400); clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 700); }
 function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(LS_KEY, JSON.stringify(S.project)); } catch (e) {} }
 window.addEventListener('pagehide', () => { if (S.project) flushSave(); });
 
@@ -243,7 +243,7 @@ async function ensureFonts() {
   const key = txt + '|' + keys.join(',') + '|' + Object.keys(J.FONTS).length + '|' + J.lang;   // the lyric language changes the faces
   if (key === fontKey) return;
   fontKey = key;
-  showMsg('フォントを読み込み中…');
+  showMsg('正在載入字型…');
   try { await J.ensureFonts(txt, keys); } catch (e) {}
   showMsg(null); S.need = true; drawStyleGrid(); loadThumbFonts();
 }
@@ -276,7 +276,7 @@ function sizeViewport() {
 const REF = { url: '', name: '', kind: '', el: null, w: 0, h: 0, ready: false, show: true, mode: 'back', opacity: 0.75, buf: null };
 function syncRefUI() {
   const has = REF.ready;
-  document.querySelectorAll('.ref-name').forEach(el => { el.textContent = has ? REF.name : '確認用（書き出しには入りません）'; el.title = has ? REF.name : ''; });
+  document.querySelectorAll('.ref-name').forEach(el => { el.textContent = has ? REF.name : '僅供確認（不寫入輸出）'; el.title = has ? REF.name : ''; });
   document.querySelectorAll('.ref-clear,.ref-opts').forEach(el => { el.hidden = !has; });
   document.querySelectorAll('.ref-show').forEach(el => { el.checked = REF.show; });
   document.querySelectorAll('.ref-mode').forEach(el => { el.value = REF.mode; });
@@ -301,7 +301,7 @@ function clearRefMedia(silent) {
   REF.url = ''; REF.name = ''; REF.kind = ''; REF.el = null; REF.w = 0; REF.h = 0; REF.ready = false;
   document.querySelectorAll('.ref-file').forEach(el => { el.value = ''; });
   syncRefUI(); S.need = true;
-  if (!silent) toast('下敷きを消しました');
+  if (!silent) toast('已清除參考畫面');
 }
 function loadRefFile(f) {
   if (!f) return;
@@ -316,10 +316,10 @@ function loadRefFile(f) {
       if (REF.url !== url) return;
       REF.w = v.videoWidth || 1280; REF.h = v.videoHeight || 720; REF.el = v; REF.ready = true;
       syncRefUI(); syncRefVideo(true); S.need = true;
-      toast(`下敷きを読み込みました：${f.name}（書き出しには入りません）`);
+      toast(`已載入參考畫面：${f.name}（不寫入輸出）`);
     }, { once: true });
     v.addEventListener('seeked', () => { if (REF.url === url) S.need = true; });
-    v.addEventListener('error', () => { if (REF.url === url) { clearRefMedia(true); toast('この画像・動画は読み込めませんでした'); } }, { once: true });
+    v.addEventListener('error', () => { if (REF.url === url) { clearRefMedia(true); toast('無法讀取此圖片或影片'); } }, { once: true });
     v.src = url; v.load();
   } else {
     const img = new Image();
@@ -327,9 +327,9 @@ function loadRefFile(f) {
       if (REF.url !== url) return;
       REF.w = img.naturalWidth || img.width || 1280; REF.h = img.naturalHeight || img.height || 720; REF.el = img; REF.ready = true;
       syncRefUI(); S.need = true;
-      toast(`下敷きを読み込みました：${f.name}（書き出しには入りません）`);
+      toast(`已載入參考畫面：${f.name}（不寫入輸出）`);
     };
-    img.onerror = () => { if (REF.url === url) { clearRefMedia(true); toast('この画像・動画は読み込めませんでした'); } };
+    img.onerror = () => { if (REF.url === url) { clearRefMedia(true); toast('無法讀取此圖片或影片'); } };
     img.src = url;
   }
 }
@@ -405,11 +405,11 @@ function play() {
   refreshLoopHold();
   if (S.audio) AP.play(S.audio.buffer, S.t, playRate());
   else S.t0 = performance.now() - S.t * 1000 / playRate();
-  S.playing = true; syncRefVideo(true); $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', '一時停止');
+  S.playing = true; syncRefVideo(true); $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', '暫停');
 }
 function pause() {
   S.playing = false; AP.stop(); AP.setFade(1); syncRefVideo(false);
-  $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', '再生'); S.need = true;
+  $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', '播放'); S.need = true;
 }
 function seek(t) {
   S.t = J.clamp(t, 0, Math.max(0, S.plan.duration - 1e-3));
@@ -518,6 +518,7 @@ function drawTimeline() {
   }
   const px = X(S.t);
   x.fillStyle = '#9aa4ff'; x.fillRect(Math.round(px) - dpr, 0, 2 * dpr, h);
+  if (J.lanesSync) J.lanesSync(off, vd);
 }
 function tlTime(ev) {
   const r = $('timeline').getBoundingClientRect(), { vd, off } = tlView();
@@ -602,8 +603,8 @@ function bindFollow() {
 
 /* ---------------- cut info ---------------- */
 const CHIP_GROUPS = [
-  ['layout', 'l', 'レイアウト'], ['enter', 'e', '登場'], ['hold', 'h', '保持'], ['exit', 'x', '退場'],
-  ['decor', '', '装飾'], ['treat', 't', '加工'], ['bg', 'b', '背景'], ['cam', 'c', 'カメラ'], ['trans', 'c', 'つなぎ'],
+  ['layout', 'l', '版面'], ['enter', 'e', '進場'], ['hold', 'h', '停留'], ['exit', 'x', '退場'],
+  ['decor', '', '裝飾'], ['treat', 't', '文字效果'], ['bg', 'b', '背景'], ['cam', 'c', '運鏡'], ['trans', 'c', '轉場'],
 ];
 const cutPick = { g: null, line: -1, k: -1 };
 let lastCutIdx = -2;
@@ -653,7 +654,7 @@ function cutGroupVal(cut, g) {
   return '';
 }
 function groupName(g, k) {
-  if (!k) return 'なし';
+  if (!k) return '無';
   const tbl = J.registry(g);
   return (tbl && tbl[k] && tbl[k].name) || k;
 }
@@ -681,7 +682,7 @@ function rerollCurrentCut(kind) {
   if (S.exporting || S.tap) return;
   const cut = J.cutAt(S.plan, S.t);
   const k = lyricCutK(cut);
-  if (!cut || k < 0) { toast('この位置のカットは抽選できません'); return; }
+  if (!cut || k < 0) { toast('這個位置沒有可以重新抽選的片段'); return; }
   remember();
   const n = [...String(cut.text || '').replace(/\s+/g, '')].length;
   const groups = kind === 'omakase'
@@ -698,7 +699,7 @@ function rerollCurrentCut(kind) {
   replan();
   commit();
   seek(t0);
-  toast(kind === 'omakase' ? 'このカットをおまかせ' : 'このカットをシャッフル');
+  toast(kind === 'omakase' ? '這個片段隨機生成' : '重抽這個片段');
 }
 function updateCutInfo() {
   const cut = J.cutAt(S.plan, S.t);
@@ -715,19 +716,19 @@ function updateCutInfo() {
   document.querySelectorAll('.cut-lay.playing').forEach(x => x.classList.remove('playing'));
   if (cut && S.lineEls[li]) { const kk = lyricCutK(cut), cs = kk >= 0 && S.lineEls[li].querySelector(`.cut-lay[data-k="${kk}"]`); if (cs) cs.classList.add('playing'); }
   const el = $('cutInfo');
-  if (!cut) { el.innerHTML = '<span class="hint">この位置にカットはありません</span>'; closeCutPick(); return; }
+  if (!cut) { el.innerHTML = '<span class="hint">這個位置沒有片段</span>'; closeCutPick(); return; }
   if (S.mode !== 'pro') {          // かんたん／スマホは本家と同じ静的なチップ表示
     closeCutPick();
     const chip = (cls, k, v) => `<span class="chip ${cls}"><b>${k}</b>${v}</span>`;
     const n = (tbl, k) => (tbl[k] ? tbl[k].name : k);
     el.innerHTML = [
       `<span class="chip mono">#${String(cut.index + 1).padStart(2, '0')}</span>`,
-      chip('l', 'レイアウト', n(J.LAYOUTS, cut.layout)), chip('e', '登場', n(J.ENTER, cut.enter)), chip('h', '保持', n(J.HOLD, cut.hold)), chip('x', '退場', n(J.EXIT, cut.exit)),
-      cut.decor && cut.decor.length ? chip('', '装飾', cut.decor.map(d => n(J.DECOR, d.id)).join('・')) : '',
-      cut.treat && cut.treat !== 'none' ? chip('t', '加工', n(J.TREAT, cut.treat)) : '',
+      chip('l', '版面', n(J.LAYOUTS, cut.layout)), chip('e', '進場', n(J.ENTER, cut.enter)), chip('h', '停留', n(J.HOLD, cut.hold)), chip('x', '退場', n(J.EXIT, cut.exit)),
+      cut.decor && cut.decor.length ? chip('', '裝飾', cut.decor.map(d => n(J.DECOR, d.id)).join('、')) : '',
+      cut.treat && cut.treat !== 'none' ? chip('t', '文字效果', n(J.TREAT, cut.treat)) : '',
       cut.bg && cut.bg !== 'none' ? chip('b', '背景', n(J.BG, cut.bg)) : '',
-      cut.cam && cut.cam !== 'push' ? chip('c', 'カメラ', n(J.CAMERA, cut.cam)) : '',
-      cut.trans ? chip('c', 'つなぎ', n(J.TRANS, cut.trans)) : '',
+      cut.cam && cut.cam !== 'push' ? chip('c', '運鏡', n(J.CAMERA, cut.cam)) : '',
+      cut.trans ? chip('c', '轉場', n(J.TRANS, cut.trans)) : '',
     ].join('');
     return;
   }
@@ -739,12 +740,12 @@ function updateCutInfo() {
     const forced = slot[g] != null && slot[g] !== '' && !quiet[g];
     bits.push(`<button type="button" class="chip ${cls}${forced ? ' is-forced' : ''}" data-g="${g}" aria-pressed="${cutPick.g === g ? 'true' : 'false'}" ${k < 0 ? 'disabled' : ''}><b>${label}</b>${escapeHtml(groupName(g, cutGroupVal(cut, g)))}</button>`);
   });
-  bits.push(`<button type="button" class="ghost small cut-roll" data-roll="shuffle" ${k < 0 ? 'disabled' : ''} title="このカットだけ構成を再抽選">シャッフル</button>`);
-  bits.push(`<button type="button" class="ghost small cut-roll accent" data-roll="omakase" ${k < 0 ? 'disabled' : ''} title="このカットだけ手法をランダムに">おまかせ</button>`);
+  bits.push(`<button type="button" class="ghost small cut-roll" data-roll="shuffle" ${k < 0 ? 'disabled' : ''} title="只重新抽選這個片段的編排">重抽</button>`);
+  bits.push(`<button type="button" class="ghost small cut-roll accent" data-roll="omakase" ${k < 0 ? 'disabled' : ''} title="連手法的範圍一起重新抽選">隨機生成</button>`);
   if (k >= 0) {
-    bits.push(`<span class="cut-copy"><select id="copyKind" aria-label="コピーする項目"><option value="motion">動き一式</option><option value="cam">カメラ</option><option value="inout">登場・退場</option><option value="layout">レイアウト</option></select>`
-      + `<select id="copyScope" aria-label="適用する範囲"><option value="part">今のパート</option><option value="sel">選択した行</option><option value="line">この行</option><option value="all">すべての行</option></select>`
-      + `<button type="button" id="btnCopyMotion" class="ghost small">他へ適用</button></span>`);
+    bits.push(`<span class="cut-copy"><select id="copyKind" aria-label="要複製的項目"><option value="motion">整套動態</option><option value="cam">運鏡</option><option value="inout">進場與退場</option><option value="layout">版面</option></select>`
+      + `<select id="copyScope" aria-label="套用範圍"><option value="part">目前段落</option><option value="sel">已選行</option><option value="line">這一行</option><option value="all">所有行</option></select>`
+      + `<button type="button" id="btnCopyMotion" class="ghost small">套用</button></span>`);
   }
   el.innerHTML = bits.join('');
   if (k >= 0) {
@@ -799,7 +800,7 @@ function renderCutPickTags(allItems, tbl) {
     const id = 'set:' + s;
     if (SET_UI[s] && allItems.some(k => cutPickMatchTag(tbl[k], id))) tags.push([id, SET_UI[s].badge, SET_UI[s].name]);
   }
-  if (allItems.some(k => tbl[k] && tbl[k].wa)) tags.push(['set:wa', setBadges({ wa: true }).replace(/<[^>]+>/g, ''), '和風の演出']);
+  if (allItems.some(k => tbl[k] && tbl[k].wa)) tags.push(['set:wa', setBadges({ wa: true }).replace(/<[^>]+>/g, ''), '和風效果']);
   for (const [m, M] of Object.entries(J.MOODS || {})) {
     if (m === 'chaos') continue;
     const id = 'mood:' + m;
@@ -845,7 +846,7 @@ function fillCutPick(scrollActive) {
     const none = document.createElement('button');
     none.type = 'button';
     none.className = 'tcard' + (forced === 'none' ? ' is-on' : '');
-    none.innerHTML = '<span class="tcard-name" style="padding:16px 6px"><span>なし</span></span>';
+    none.innerHTML = '<span class="tcard-name" style="padding:16px 6px"><span>無</span></span>';
     none.addEventListener('click', () => { setCutTech(cutPick.line, cutPick.k, g, 'none'); replan(); });
     grid.appendChild(none);
   }
@@ -881,10 +882,10 @@ function renderLines() {
     const tli = document.createElement('li');
     tli.className = 'ln is-title';
     tli.innerHTML = `<span class="no">00</span><span class="time mono muted" style="display:inline-block;padding:3px 4px">${titleCut.start.toFixed(2)}</span>`
-      + `<span class="txt" title="${escapeHtml(titleCut.text)}">${escapeHtml('〔タイトル〕' + titleCut.text)}</span>`
+      + `<span class="txt" title="${escapeHtml(titleCut.text)}">${escapeHtml('〔標題〕' + titleCut.text)}</span>`
       + `<div class="meta"><span class="cuts"></span><span class="tools">`
-      + `<button class="icon ghost dice" title="この行を再抽選（再生位置の行は D キー）">${ICON.dice}</button>`
-      + `<button class="icon ghost lock" title="この行の構成をロック（再生位置の行は L キー）" aria-pressed="${to.lock ? 'true' : 'false'}">${ICON.lock}</button>`
+      + `<button class="icon ghost dice" title="重新抽選這一行（播放位置的那一行可按 D 鍵）">${ICON.dice}</button>`
+      + `<button class="icon ghost lock" title="鎖定這一行的編排（播放位置的那一行可按 L 鍵）" aria-pressed="${to.lock ? 'true' : 'false'}">${ICON.lock}</button>`
       + `</span></div>`;
     tli.querySelector('.txt').addEventListener('click', () => seek(titleCut.start + 0.001));
     tli.querySelector('.dice').addEventListener('click', () => rerollTitle());
@@ -900,7 +901,7 @@ function renderLines() {
     const fill = () => { if (sel.dataset.full) return; const cur = sel.value; sel.innerHTML = layoutOpts; sel.value = cur; sel.dataset.full = '1'; };
     for (const ev of ['pointerdown', 'mousedown', 'focus', 'keydown', 'touchstart']) sel.addEventListener(ev, fill, { capture: true, passive: true });
   };
-  const cutOpts = '<option value="">カット 自動</option>' + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">カット ${n}</option>`).join('');
+  const cutOpts = '<option value="">片段數 自動</option>' + [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">${n}  個片段</option>`).join('');
   S.plan.lines.forEach((ln, i) => {
     const o = ov[i] || {};
     const li = document.createElement('li'); li.className = 'ln' + (ln.interlude ? ' is-inter' : '') + (R && i >= R.from && i <= R.to ? ' in-range' : '');
@@ -908,19 +909,19 @@ function renderLines() {
     const label = ln.interlude ? `〔間奏${ln.secs ? ' ' + ln.secs + '秒' : ''}〕` : ln.text;
     const isLast = i === S.plan.lines.length - 1, ownLast = isLast && S.project.timing.lastDur > 0;
     li.innerHTML = `<span class="no">${String(i + 1).padStart(2, '0')}</span>
-      <input class="time mono" type="number" step="0.01" min="0" value="${ln.start.toFixed(2)}" title="開始（秒）${manual ? '・手動' : '・自動'}" aria-label="${i + 1}行目の開始秒" style="${manual ? 'border-color:var(--cyan)' : ''}">
+      <input class="time mono" type="number" step="0.01" min="0" value="${ln.start.toFixed(2)}" title="起始（秒）${manual ? ' · 手動' : ' · 自動'}" aria-label="第 ${i + 1} 行的起始秒數" style="${manual ? 'border-color:var(--cyan)' : ''}">
       <span class="txt" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
       <div class="meta"><span class="cuts"></span>
       <span class="tools">
-        ${isLast ? `<input class="time last-dur pro-only mono" type="number" step="0.05" min="0.4" value="${(ln.end - ln.start).toFixed(2)}" title="最後の行の長さ（秒）" aria-label="最後の行の長さ（秒）" style="width:52px;${ownLast ? 'border-color:var(--cyan)' : ''}">` : ''}
-        <button class="icon ghost edit" title="この行の歌詞を直す" aria-label="${i + 1}行目の歌詞を直す">${ICON.pen}</button>
-        ${ln.interlude ? '' : `<select class="ncut" aria-label="${i + 1}行目のカット数">${cutOpts}</select>`}
-        ${ln.interlude ? '' : `<select class="lay pro-only" aria-label="レイアウト指定"></select>`}
-        <button class="icon ghost tapfrom" title="この行からタップで同期し直す" aria-label="${i + 1}行目からタップ">${ICON.tap}</button>
-        <button class="icon ghost rng" title="書き出す範囲にする（Shift+クリックで範囲を広げる）" aria-pressed="${R && i >= R.from && i <= R.to ? 'true' : 'false'}" aria-label="${i + 1}行目を書き出す範囲に">${ICON.range}</button>
-        <button class="icon ghost dice" title="この行を再抽選（再生位置の行は D キー）">${ICON.dice}</button>
-        <button class="icon ghost lock" title="この行の構成をロック（再生位置の行は L キー）" aria-pressed="${o.lock ? 'true' : 'false'}">${ICON.lock}</button>
-        <input type="checkbox" class="ln-sel pro-only" ${S.selLines.has(i) ? 'checked' : ''} title="一括操作の対象に選ぶ（Shift+クリックで範囲選択）" aria-label="一括操作の対象に選ぶ">
+        ${isLast ? `<input class="time last-dur pro-only mono" type="number" step="0.05" min="0.4" value="${(ln.end - ln.start).toFixed(2)}" title="最後一行長度（秒）" aria-label="最後一行長度（秒）" style="width:52px;${ownLast ? 'border-color:var(--cyan)' : ''}">` : ''}
+        <button class="icon ghost edit" title="修改這一行的歌詞" aria-label="修改第 ${i + 1} 行的歌詞">${ICON.pen}</button>
+        ${ln.interlude ? '' : `<select class="ncut" aria-label="第 ${i + 1} 行的片段數">${cutOpts}</select>`}
+        ${ln.interlude ? '' : `<select class="lay pro-only" aria-label="指定版面"></select>`}
+        <button class="icon ghost tapfrom" title="從這一行重新點擊對拍" aria-label="從第 ${i + 1} 行點擊對拍">${ICON.tap}</button>
+        <button class="icon ghost rng" title="設為輸出範圍（Shift+點擊可擴大範圍）" aria-pressed="${R && i >= R.from && i <= R.to ? 'true' : 'false'}" aria-label="將第 ${i + 1} 行設為輸出範圍">${ICON.range}</button>
+        <button class="icon ghost dice" title="重新抽選這一行（播放位置的那一行可按 D 鍵）">${ICON.dice}</button>
+        <button class="icon ghost lock" title="鎖定這一行的編排（播放位置的那一行可按 L 鍵）" aria-pressed="${o.lock ? 'true' : 'false'}">${ICON.lock}</button>
+        <input type="checkbox" class="ln-sel pro-only" ${S.selLines.has(i) ? 'checked' : ''} title="選為批次操作對象（Shift+點擊可範圍選取）" aria-label="選為批次操作對象">
       </span></div>`;
     const q = sel => li.querySelector(sel);
     if (q('.lay')) lazyLay(q('.lay'), o.layout || '');
@@ -937,7 +938,7 @@ function renderLines() {
         for (let j = i - 1; j >= 0; j--) { const f = fix(j); if (f != null) { lo = f + 0.05; break; } }
         for (let j = i + 1; j < L.length; j++) { const f = fix(j); if (f != null) { hi = f - 0.05; break; } }
         let w = Math.max(0, v);
-        if (hi >= lo && (w < lo || w > hi)) { w = J.clamp(w, lo, hi); toast(`前後の行と順番が入れ替わらないよう ${w.toFixed(2)} 秒にしました`); }
+        if (hi >= lo && (w < lo || w > hi)) { w = J.clamp(w, lo, hi); toast(`為了不與前後的行交換順序，已設為 ${w.toFixed(2)} 秒`); }
         lt[i] = +w.toFixed(3);
       } else delete S.project.timing.lineTimes[i];
       replan();
@@ -974,18 +975,18 @@ function renderLines() {
       sel.className = 'cut-lay pro-only' + (forced ? ' is-forced' : '');
       lazyLay(sel, forced || c.layout);
       sel.title = `${c.text}｜${J.ENTER[c.enter].name} → ${J.EXIT[c.exit].name}`;
-      sel.setAttribute('aria-label', `${i + 1}行目 カット${k + 1}のレイアウト`);
+      sel.setAttribute('aria-label', `第 ${i + 1} 行第 ${k + 1} 個片段的版面`);
       sel.style.borderColor = `hsla(${layoutHue(c.layout)},70%,58%,0.7)`;
       sel.addEventListener('pointerdown', () => seek(c.start + Math.min(c.dur * 0.5, c.inDur + 0.05)));
       sel.addEventListener('change', e => { setCutLayout(i, k, e.target.value); replan(); seek(c.start + Math.min(c.dur * 0.5, c.inDur + 0.05)); });
       sel.dataset.k = String(k);
-      // カットの開始時刻 (詳細モード): the first cut starts with the line; the others can be typed (empty = automatic)
+      //  個片段の開始時刻 (詳細モード): the first cut starts with the line; the others can be typed (empty = automatic)
       if (k > 0) {
         const tIn = document.createElement('input');
         const own = o.cutTime && o.cutTime[k] != null;
         tIn.type = 'number'; tIn.step = '0.01'; tIn.min = '0'; tIn.className = 'cut-time pro-only mono' + (own ? ' is-forced' : '');
-        tIn.value = c.start.toFixed(2); tIn.title = own ? 'このカットの開始時刻（手動）。空にすると自動に戻ります' : 'このカットの開始時刻（自動）。数値を入れると固定します';
-        tIn.setAttribute('aria-label', `${i + 1}行目 カット${k + 1}の開始時刻`);
+        tIn.value = c.start.toFixed(2); tIn.title = own ? '此片段的開始時間（手動）。清空即恢復自動' : '此片段的開始時間（自動）。輸入數值即可固定';
+        tIn.setAttribute('aria-label', `第 ${i + 1} 行 片段 ${k + 1} 的開始時間`);
         tIn.addEventListener('change', e => {
           const v = parseFloat(e.target.value);
           pushEdit();
@@ -1007,7 +1008,7 @@ function renderLines() {
     });
     ol.appendChild(li); S.lineEls.push(li);
   });
-  $('linesInfo').textContent = `${S.plan.lines.length}行 / ${S.plan.cuts.length}カット`;
+  $('linesInfo').textContent = `${S.plan.lines.length}  行 / ${S.plan.cuts.length} 個片段`;
   syncRangeUI();
 }
 
@@ -1019,8 +1020,8 @@ function editLine(li, ln) {
   const rows = S.project.lyrics.replace(/\r/g, '').split('\n'), row = rows[ln.src] || '';
   const pre = (row.match(LRC_PREFIX) || [''])[0], body = row.slice(pre.length).trim();
   const txt = li.querySelector('.txt'), inp = document.createElement('input');
-  inp.type = 'text'; inp.className = 'txt-edit'; inp.value = body; inp.setAttribute('aria-label', `${ln.index + 1}行目の歌詞`);
-  inp.title = '記法（/ 区切り・*強調*・行末の ! ・| 注釈・[間奏 8]）もそのまま使えます。Enter で確定、Esc で取り消し';
+  inp.type = 'text'; inp.className = 'txt-edit'; inp.value = body; inp.setAttribute('aria-label', `第 ${ln.index + 1} 行的歌詞`);
+  inp.title = '也可以使用歌詞語法（/ 分隔、*強調*、行尾的 !、| 註解、[間奏 8]）。Enter 確定，Esc 取消';
   txt.replaceWith(inp); inp.focus(); inp.select();
   let done = false;
   const finish = ok => {
@@ -1030,37 +1031,28 @@ function editLine(li, ln) {
       pushEdit();
       rows[ln.src] = pre + v;
       S.project.lyrics = rows.join('\n'); $('lyrics').value = S.project.lyrics;
-      replan(); flushSave(); toast(`${ln.index + 1}行目の歌詞を直しました`);
+      replan(); flushSave(); toast(`已修改第 ${ln.index + 1} 行的歌詞`);
     } else renderLines();
   };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } });
   inp.addEventListener('blur', () => finish(true));
 }
 
-/* ---------------- 歌詞・タイミングの取り消し（Ctrl+Z） ---------------- */
-// separate from the ◀ ▶ history of looks: lyric edits, dragged / typed / tapped line times
-const ED = { undo: [], redo: [] };
-// (the cut times of each line and the last line's length belong to the timing, so they go back with it)
-const cutTimesOf = ov => Object.fromEntries(Object.entries(ov || {}).filter(([, o]) => o && o.cutTime).map(([k, o]) => [k, o.cutTime]));
-const edSnap = () => JSON.stringify({ lyrics: S.project.lyrics, lineTimes: S.project.timing.lineTimes || {}, lastDur: S.project.timing.lastDur || 0, cutTimes: cutTimesOf(S.project.overrides) });
-const edSnapAll = () => { const o = JSON.parse(edSnap()); o.ov = S.project.overrides || {}; o.range = S.project.exportRange || null; return JSON.stringify(o); };
-const edSame = (a, b) => { const x = JSON.parse(a), y = JSON.parse(b), f = o => JSON.stringify([o.lyrics, o.lineTimes, o.lastDur || 0, o.cutTimes || {}]);
-  return f(x) === f(y) && (!('ov' in x) || JSON.stringify([x.ov, x.range]) === JSON.stringify([S.project.overrides || {}, S.project.exportRange || null])); };
-function pushEdit() { const s = edSnap(); if (ED.undo[ED.undo.length - 1] !== s) ED.undo.push(s); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; updateEditBtns(); }
+/* ---------------- 歌詞、タイミングの取り消し（Ctrl+Z） ---------------- */
+// 整個專案只有一套復原：任何修改停下來 0.4 秒後記一步，歌詞、時間、樣式、圖層都算（◀ ▶ 只用來切換隨機生成的方案）
+const UN = { list: [], i: -1, timer: 0 };
+function unMark() {
+  clearTimeout(UN.timer); if (!S.project) return; const s = JSON.stringify(S.project); if (UN.list[UN.i] === s) return;
+  UN.list = UN.list.slice(0, UN.i + 1); UN.list.push(s); if (UN.list.length > 100) UN.list.shift(); UN.i = UN.list.length - 1; updateEditBtns();
+}
+const unReset = () => { UN.list = []; UN.i = -1; unMark(); };
+const pushEdit = () => unMark();
 function edGo(d) {
-  const from = d < 0 ? ED.undo : ED.redo, to = d < 0 ? ED.redo : ED.undo;
-  while (from.length && edSame(from[from.length - 1], edSnap())) from.pop();       // a click on a handle that moved nothing
-  if (!from.length) { updateEditBtns(); return; }
-  const o = JSON.parse(from.pop()), cur = JSON.parse(edSnap());
-  if ('ov' in o) { cur.ov = S.project.overrides; cur.range = S.project.exportRange || null; }   // clearLyrics() also cleared these
-  to.push(JSON.stringify(cur));
-  S.project.lyrics = o.lyrics; S.project.timing.lineTimes = o.lineTimes; $('lyrics').value = o.lyrics;
-  if (o.lastDur != null) S.project.timing.lastDur = o.lastDur;
-  if ('ov' in o) { S.project.overrides = o.ov || {}; S.project.exportRange = o.range || null; }
-  else if (o.cutTimes) for (const k of new Set([...Object.keys(S.project.overrides), ...Object.keys(o.cutTimes)])) setOv(k, { cutTime: o.cutTimes[k] });
-  lyricBase = null;
-  replan(); flushSave(); updateEditBtns();
-  toast(d < 0 ? '元に戻しました' : 'やり直しました');
+  if (S.exporting || S.tap) return; unMark();
+  const j = UN.i + d; if (j < 0 || j >= UN.list.length) { updateEditBtns(); return; }
+  UN.i = j; S.project = mergeProject(JSON.parse(UN.list[j])); lyricBase = null; fontKey = '';
+  syncUI(); replan(); clearTimeout(UN.timer); UN.list[j] = JSON.stringify(S.project); flushSave(); updateEditBtns();
+  toast(d < 0 ? '已復原' : '已重做');
 }
 /* Typing in the lyrics box: what was set per line (times, cuts, locks, layouts, export range, ticks) follows its line when
    lines are added, removed or split. Everything is mapped from the text as it was when typing began, so an undo inside the
@@ -1070,8 +1062,8 @@ const moveKeys = (o, map) => { const r = {}; for (const [k, v] of Object.entries
 function lyricsTyped(text) {
   const P = S.project, now = () => JSON.stringify([P.timing.lineTimes || {}, P.overrides || {}, P.exportRange || null]);
   if (!lyricBase || lyricBase.set !== now()) {
-    const s = edSnapAll();
-    if (ED.undo[ED.undo.length - 1] !== s) ED.undo.push(s); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = []; updateEditBtns();
+    const s = JSON.stringify({ lyrics: P.lyrics, lineTimes: P.timing.lineTimes || {}, ov: P.overrides || {}, range: P.exportRange || null });
+    unMark();
     lyricBase = { snap: s, sel: [...S.selLines], hist: H.list.slice(), set: '' };
   }
   const B = JSON.parse(lyricBase.snap), map = J.mapLines(B.lyrics, text);
@@ -1090,14 +1082,14 @@ function lyricsTyped(text) {
 function loadLrc(text, sub) {
   if (S.tap || S.exporting) return;
   const P = S.project;
-  ED.undo.push(edSnapAll()); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = [];
+  unMark();
   pause(); lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
   P.lyrics = J.applyLrcOffset(String(text).replace(/^\ufeff/, '').replace(/\r\n?/g, '\n')).trim(); P.timing.lastDur = 0; P.timing.lineTimes = {}; P.overrides = {}; P.exportRange = null;
   $('lyrics').value = P.lyrics;
   replan(); flushSave(); updateEditBtns(); seek(0);
   const n = J.parseLyrics(P.lyrics).lines.filter(l => l.lrc != null).length;
-  if (sub) toast(`字幕ファイルを読み込みました（${sub.lines} 行・間奏 ${sub.gaps} か所・「元に戻す」で戻せます）`);
-  else toast(`LRC を読み込みました（時刻付き ${n} 行・「元に戻す」で戻せます）`);
+  if (sub) toast(`已讀取字幕檔（${sub.lines} 行、間奏 ${sub.gaps} 處、可用「復原」還原）`);
+  else toast(`已讀取 LRC（附時間 ${n} 行、可用「復原」還原）`);
 }
 function saveLrc() {
   const R = exportRangeLines(), r = exportRange();
@@ -1109,11 +1101,11 @@ function clearLyrics() {
   if (S.tap || S.exporting) return;
   const P = S.project;
   if (!P.lyrics.trim() && !Object.keys(P.timing.lineTimes || {}).length) { $('lyrics').focus(); return; }
-  ED.undo.push(edSnapAll()); if (ED.undo.length > 60) ED.undo.shift(); ED.redo = [];
+  unMark();
   pause(); lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
   P.lyrics = ''; P.timing.lastDur = 0; P.timing.lineTimes = {}; P.overrides = {}; P.exportRange = null; $('lyrics').value = '';
   replan(); flushSave(); updateEditBtns(); seek(0);
-  toast('歌詞を消しました（「元に戻す」か Ctrl+Z で戻せます）');
+  toast('已清除歌詞（可用「復原」或 Ctrl+Z 找回）');
 }
 // 初期化: back to a blank project — song (also the copy kept in this browser), settings and both histories go
 let audioNameDefault = '';
@@ -1126,15 +1118,15 @@ async function resetAll() {
   S.project = mergeProject(null); S.project.lyrics = '';
   S.audio = null; if ($('audioFile')) $('audioFile').value = '';
   clearRefMedia(true);
-  if (J.forgetSong) await J.forgetSong();
+  if (J.forgetSong) await J.forgetSong(); if (J.forgetMedia) await J.forgetMedia();
   $('audioName').textContent = audioNameDefault;
-  ED.undo = []; ED.redo = []; H.list = []; H.i = -1; lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
+  H.list = []; H.i = -1; lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
   TL.z = 1; TL.off = 0;
   $('lyrics').value = ''; fontKey = '';
-  syncUI(); replan(); commit(); updateEditBtns(); flushSave(); seek(0);
-  toast('初期化しました');
+  syncUI(); replan(); commit(); unReset(); flushSave(); seek(0);
+  toast('已初始化');
 }
-function updateEditBtns() { const u = $('btnUndoEdit'); if (u) u.disabled = !ED.undo.length; }
+function updateEditBtns() { const u = $('btnUndoEdit'), r = $('btnRedoEdit'); if (u) u.disabled = UN.i <= 0; if (r) r.disabled = UN.i >= UN.list.length - 1; }
 
 /* ---------------- 書き出す範囲（選んだ行だけ） ---------------- */
 function exportRangeLines() {
@@ -1158,15 +1150,15 @@ function setExportRange(i, extend) {
   else S.project.exportRange = { from: i, to: i };
   flushSave(); renderLines();
   const R2 = exportRangeLines();
-  toast(R2 ? `書き出す範囲：${R2.from + 1}${R2.to > R2.from ? '〜' + (R2.to + 1) : ''}行目` : '書き出す範囲：全体');
+  toast(R2 ? `輸出範圍：第 ${R2.from + 1}${R2.to > R2.from ? '～' + (R2.to + 1) : ''} 行` : '輸出範圍：全曲');
 }
 function syncRangeUI() {
   const R = exportRangeLines(), n = S.plan.lines.length;
   const opts = (sel, first) => `<option value="-1">${first}</option>` + S.plan.lines.map((ln, i) => `<option value="${i}">${String(i + 1).padStart(2, '0')} ${escapeHtml((ln.interlude ? '〔間奏〕' : ln.text).slice(0, 14))}</option>`).join('');
-  document.querySelectorAll('.rngFrom').forEach(el => { el.innerHTML = opts(el, '全体'); el.value = R ? String(R.from) : '-1'; });
+  document.querySelectorAll('.rngFrom').forEach(el => { el.innerHTML = opts(el, '全曲'); el.value = R ? String(R.from) : '-1'; });
   document.querySelectorAll('.rngTo').forEach(el => { el.innerHTML = opts(el, '—'); el.value = R ? String(R.to) : '-1'; el.disabled = !R; });
   const r = exportRange();
-  document.querySelectorAll('.rngInfo').forEach(el => { el.textContent = r ? `${J.fmtTime(r.t0)} 〜 ${J.fmtTime(r.t1)}（${(r.t1 - r.t0).toFixed(1)}秒）` : `全体（${S.plan.duration.toFixed(1)}秒）`; });
+  document.querySelectorAll('.rngInfo').forEach(el => { el.textContent = r ? `${J.fmtTime(r.t0)} ～ ${J.fmtTime(r.t1)}（${(r.t1 - r.t0).toFixed(1)} 秒）` : `全曲（${S.plan.duration.toFixed(1)} 秒）`; });
 }
 function bindRangeUI() {
   document.querySelectorAll('.rngFrom').forEach(el => el.addEventListener('change', () => {
@@ -1295,7 +1287,7 @@ function applyCutMotionToScope(cut) {
   const kind = ($('copyKind') && $('copyKind').value) || S.copyKind || 'motion';
   const scope = ($('copyScope') && $('copyScope').value) || S.copyScope || 'part';
   const targets = targetLinesForScope(scope, cut.line).filter(i => !S.plan.lines[i].interlude);
-  if (!targets.length) { toast('対象の行を選んでください'); return; }
+  if (!targets.length) { toast('請先選取目標行'); return; }
   const props = kind === 'cam' ? ['cam'] : kind === 'inout' ? ['enter', 'exit'] : kind === 'layout' ? ['layout'] : ['enter', 'hold', 'exit', 'cam'];
   remember();
   const patch = { keptCuts: undefined };
@@ -1317,7 +1309,7 @@ function applyCutMotionToScope(cut) {
     setOv(i, patch);
   });
   replan(); commit();
-  toast(`${targets.length} 行に適用しました`);
+  toast(`已套用到 ${targets.length} 行`);
 }
 // the lyric line under the playhead (-1: title card or none)
 function lineAtPlayhead() { const c = J.cutAt(S.plan, S.t); return c && c.line >= 0 ? c.line : -1; }
@@ -1370,7 +1362,7 @@ function drawStyleGrid() {
     b.setAttribute('aria-pressed', S.project.style === k ? 'true' : 'false');
     const off = !J.randomOk(S.project, 'style', k);
     b.classList.toggle('set-off', off);
-    b.title = st.desc + (off ? (st.extra && S.project.extra !== true ? '（追加分がオフのため、おまかせでは選ばれません）' : st.set && !J.setOn(S.project, st.set) ? '（このセットがオフのため、おまかせでは選ばれません）' : '（和風の演出がオフのため、おまかせでは選ばれません）') : '');
+    b.title = st.desc + (off ? (st.extra && S.project.extra !== true ? '（已關閉新增效果，隨機生成不會選用）' : st.set && !J.setOn(S.project, st.set) ? '（此組已關閉，隨機生成時不會選用）' : '（已關閉和風效果，隨機生成不會選用）') : '');
     x.fillStyle = sc.bg; x.fillRect(0, 0, 192, 108);
     st.schemes.slice(1, 4).forEach((s2, i) => { x.fillStyle = s2.bg; x.fillRect(192 - 14 * (i + 1), 0, 14, 10); });
     const f = st.fonts.display[0];
@@ -1383,22 +1375,22 @@ function drawStyleGrid() {
   });
 }
 function fontSelectOptions(sel) {
-  return '<option value="">スタイルの既定</option>' + Object.entries(J.FONTS).map(([k, f]) => {
+  return '<option value="">風格預設</option>' + Object.entries(J.FONTS).map(([k, f]) => {
     const g = J.faceOf ? J.faceOf(k) : f, alt = g.label && g.label !== f.label ? ' → ' + g.label : '';   // the face actually used for the lyric language
     return `<option value="${escapeHtml(k)}" ${sel === k ? 'selected' : ''}>${escapeHtml(f.label + alt)}</option>`;
   }).join('');
 }
 function renderFontRoles() {
   const box = $('fontRoles'); box.innerHTML = '';
-  [['display', '見出し'], ['serif', '明朝枠'], ['body', '小さな文字']].forEach(([role, label]) => {
+  [['display', '標題'], ['serif', '明體'], ['body', '小字']].forEach(([role, label]) => {
     const row = document.createElement('div'); row.className = 'font-row';
-    row.innerHTML = `<span class="muted">${label}</span><select aria-label="${label}のフォント">${fontSelectOptions(S.project.fonts[role])}</select>`;
+    row.innerHTML = `<span class="muted">${label}</span><select aria-label="${label}字型">${fontSelectOptions(S.project.fonts[role])}</select>`;
     row.querySelector('select').addEventListener('change', e => { if (e.target.value) S.project.fonts[role] = e.target.value; else delete S.project.fonts[role]; fontKey = ''; replan(); });
     box.appendChild(row);
   });
 }
-const BASE_KEYS = [['bg', '背景'], ['fg', '文字'], ['sub', '補助']];
-const ACCENT_KEYS = [['accent', 'アクセント'], ['ghostA', 'ズレ色A'], ['ghostB', 'ズレ色B']];
+const BASE_KEYS = [['bg', '背景'], ['fg', '文字'], ['sub', '輔助']];
+const ACCENT_KEYS = [['accent', '強調色'], ['ghostA', '錯位色 A'], ['ghostB', '錯位色 B']];
 function renderColors() {
   const st = J.STYLES[S.project.style] || J.STYLES.noir, sc = st.schemes[0];
   const c = S.project.colors;
@@ -1437,7 +1429,7 @@ function randomPalette() {
   do { p = J.randomPalette(bg); } while (guard++ < 6 && p.ghostA === c.ghostA && p.ghostB === c.ghostB);
   Object.assign(c, { accent: p.accent, ghostA: p.ghostA, ghostB: p.ghostB, accentOn: true });
   renderColors(); replan(); commit();
-  toast('配色：アクセント・ズレ色A/Bを変更', [p.accent, p.ghostA, p.ghostB]);
+  toast('配色：已更換強調色與錯位色 A/B', [p.accent, p.ghostA, p.ghostB]);
 }
 
 /* ---------------- history of looks (◀ ▶) ---------------- */
@@ -1445,7 +1437,7 @@ function randomPalette() {
 const HKEYS = ['style', 'mood', 'seed', 'fx', 'enabled', 'fonts', 'colors', 'overrides', 'locks', 'cast', 'whole'];
 const H = { list: [], i: -1 };
 const lookSnap = () => JSON.stringify(Object.fromEntries(HKEYS.map(k => [k, S.project[k] ?? null])));
-function remember() {            // call before changing the look: makes sure the current look is on the stack
+function remember() { unMark();   // call before changing the look: makes sure the current look is on the stack
   const s = lookSnap();
   if (H.i >= 0 && H.list[H.i] === s) return;
   H.list = H.list.slice(0, H.i + 1); H.list.push(s); H.i = H.list.length - 1;
@@ -1463,7 +1455,7 @@ function histGo(d) {
   H.i = j;
   Object.assign(S.project, JSON.parse(H.list[j]));
   fontKey = ''; syncUI(); replan(); updateHist();
-  toast(`${j + 1} / ${H.list.length} 案目`);
+  toast(`方案 ${j + 1} / ${H.list.length}`);
   restartPreview();
 }
 function updateHist() {
@@ -1480,9 +1472,9 @@ function updateHist() {
            this does not pin one technique in place.
    params: freezes the current value of the effects sliders, on-twos and flash.
    Neither goes into J.plan: they only bracket the places that rewrite the look (Randomize, mood reroll). */
-const LOCK_TITLE_ON = 'おまかせ／シャッフルで変えないようにロック';
-const TECH_LOCK_ON = 'おまかせでON／OFFを変えないようにロック';
-const LOCK_TITLE_OFF = 'ロック中。クリックで解除';
+const LOCK_TITLE_ON = '鎖定，讓「隨機」與「重新抽選」不會改動它';
+const TECH_LOCK_ON = '鎖定，讓「隨機」不會改動這組的 ON／OFF 選擇';
+const LOCK_TITLE_OFF = '已鎖定，點一下解除';
 function locksOf() {
   const P = S.project;
   if (!P.locks) P.locks = { tech: {}, params: {} };
@@ -1499,15 +1491,15 @@ function groupLabel(g) { const m = GROUPS.find(x => x[0] === g); return m ? m[1]
 function toggleTechLock(g) {
   const L = locksOf();
   remember();
-  if (L.tech[g]) { delete L.tech[g]; toast('ロック解除：' + groupLabel(g)); }
-  else { L.tech[g] = true; toast('ロック：' + groupLabel(g)); }
+  if (L.tech[g]) { delete L.tech[g]; toast('已解除鎖定：' + groupLabel(g)); }
+  else { L.tech[g] = true; toast('已鎖定：' + groupLabel(g)); }
   commit(); autosave(); renderTech();
 }
 function toggleParamLock(k) {
   const L = locksOf();
   remember();
-  if (L.params[k]) { delete L.params[k]; toast('ロック解除：' + lockName(k)); }
-  else { L.params[k] = true; toast('ロック：' + lockName(k)); }
+  if (L.params[k]) { delete L.params[k]; toast('已解除鎖定：' + lockName(k)); }
+  else { L.params[k] = true; toast('已鎖定：' + lockName(k)); }
   commit(); autosave(); renderFx();
 }
 function lockedEnabled() {                        // ON/OFF selection of every locked group, as it is now
@@ -1549,8 +1541,8 @@ function lockBtn(k, anchor) {                     // lock button for effects tha
   return b;
 }
 
-/* ---------------- おまかせ ---------------- */
-function restartPreview() { seek(0); if (!S.playing && S.mode !== 'pro') play(); }
+/* ---------------- 隨機生成 ---------------- */
+function restartPreview() { seek(0); if (!S.playing && J.editor && J.editor.autoplay) play(); }
 const themeName = th => { const o = document.querySelector(`.themeSel option[value="${th}"]`); return o ? o.textContent : th; };
 function omakase() {
   if (S.exporting || S.tap) return;
@@ -1561,7 +1553,7 @@ function omakase() {
   Object.assign(S.project, r);
   restoreEnabled(keepE); restoreParams(keepP);
   fontKey = ''; syncUI(); replan(); commit();
-  toast((th ? `おまかせ（${themeName(th)}）：` : 'おまかせ：') + `${J.STYLES[r.style].name} × ${J.MOODS[r.mood].name}`, r.colors.accentOn ? [r.colors.accent, r.colors.ghostA, r.colors.ghostB] : null);
+  toast((th ? `隨機生成（${themeName(th)}）：` : '隨機生成：') + `${J.STYLES[r.style].name} × ${J.MOODS[r.mood].name}`, r.colors.accentOn ? [r.colors.accent, r.colors.ghostA, r.colors.ghostB] : null);
   restartPreview();
 }
 // change just one aspect of the current look
@@ -1575,7 +1567,7 @@ function rerollPart(part) {
     if (!pool.length) pool = J.STYLE_ORDER.filter(k => k !== P.style);
     P.style = pool[Math.floor(Math.random() * pool.length)];
     P.colors.enabled = false;
-    msg = `スタイル：${J.STYLES[P.style].name}`;
+    msg = `風格：${J.STYLES[P.style].name}`;
   } else if (part === 'mood') {
     const keepE = lockedEnabled(), keepP = lockedParams();
     const th = J.THEMES[P.themeId] ? P.themeId : null;
@@ -1583,11 +1575,11 @@ function rerollPart(part) {
     Object.assign(P, { mood: r.mood, fx: r.fx, enabled: r.enabled });
     for (const k of ['wa', 'extra', 'whole', ...J.SET_ORDER]) if (r[k] === true) P[k] = true;     // switches the theme needs
     restoreEnabled(keepE); restoreParams(keepP);
-    msg = `雰囲気：${J.MOODS[r.mood].name}`;
+    msg = `氛圍：${J.MOODS[r.mood].name}`;
   } else if (part === 'cut') {
     clearUnlockedRerolls();
     P.seed = (Math.random() * 1e9) | 0;
-    msg = '構成：レイアウトと動きを再抽選';
+    msg = '編排：已重新抽選版面與動態';
   }
   fontKey = ''; syncUI(); replan(); commit();
   toast(msg);
@@ -1596,18 +1588,18 @@ function rerollPart(part) {
 function showNow() {
   const el = $('easyNow'); if (!el || !S.plan || el.closest('[hidden]')) return;
   const P = S.project, sc = S.plan.style.schemes[0];
-  const moodName = P.mood && J.MOODS[P.mood] ? J.MOODS[P.mood].name : 'カスタム';
+  const moodName = P.mood && J.MOODS[P.mood] ? J.MOODS[P.mood].name : '自訂';
   const fk = S.plan.style.fonts.display[0];
   const fontName = J.FONTS[fk] ? (J.faceOf ? J.faceOf(fk) : J.FONTS[fk]).label : fk;   // the face actually drawn for the lyric language
   const cuts = S.plan.cuts.filter(c => c.line >= 0 && c.layout !== 'interlude');
   const kinds = new Set(cuts.map(c => c.layout)).size;
   const row = (k, v) => `<div class="now-row"><span class="k">${k}</span><span class="v">${v}</span></div>`;
-  el.innerHTML = row('スタイル', `<b>${escapeHtml(J.STYLES[P.style].name)}</b>`)
-    + row('雰囲気', escapeHtml(moodName))
-    + row('配色', `<span class="swatches">${swatchHTML([sc.bg, sc.fg, sc.accent, sc.ghostA, sc.ghostB])}</span>${P.colors.accentOn ? '<span class="tagl">ランダム</span>' : ''}`)
-    + row('見出し書体', escapeHtml(fontName))
-    + row('構成', `${cuts.length} カット・レイアウト ${kinds} 種`)
-    + row('演出', `加工 ${cuts.filter(c => c.treat && c.treat !== 'none').length}・背景 ${new Set(cuts.map(c => c.bg).filter(b => b && b !== 'none')).size}種・カメラ ${cuts.filter(c => c.cam && c.cam !== 'push').length}`);
+  el.innerHTML = row('風格', `<b>${escapeHtml(J.STYLES[P.style].name)}</b>`)
+    + row('氛圍', escapeHtml(moodName))
+    + row('配色', `<span class="swatches">${swatchHTML([sc.bg, sc.fg, sc.accent, sc.ghostA, sc.ghostB])}</span>${P.colors.accentOn ? '<span class="tagl">隨機</span>' : ''}`)
+    + row('標題字型', escapeHtml(fontName))
+    + row('編排', `${cuts.length}  個片段 · ${kinds} 種版面`)
+    + row('效果', `文字效果 ${cuts.filter(c => c.treat && c.treat !== 'none').length}、背景 ${new Set(cuts.map(c => c.bg).filter(b => b && b !== 'none')).size} 種、運鏡 ${cuts.filter(c => c.cam && c.cam !== 'push').length}`);
 }
 let toastTimer = 0;
 function toast(m, cols) {
@@ -1620,8 +1612,8 @@ function toast(m, cols) {
 
 /* ---------------- かんたん / 詳細 ---------------- */
 function setMode(m) {
-  S.mode = m === 'easy' ? 'easy' : m === 'mobile' ? 'mobile' : 'pro';
-  const mobile = S.mode === 'mobile', easy = S.mode === 'easy' || mobile;   // スマホ = the かんたん panel, laid out for a phone
+  S.mode = 'pro';
+  const mobile = m === 'mobile', easy = false;   // スマホ = the かんたん panel, laid out for a phone
   $('app').classList.toggle('is-easy', easy);
   $('app').classList.toggle('is-mobile', mobile);
   $('app').classList.remove('menu-open'); $('btnMenu').setAttribute('aria-expanded', 'false');
@@ -1630,7 +1622,6 @@ function setMode(m) {
   $('modeMobile').setAttribute('aria-pressed', String(mobile));
   $('modeEasy').setAttribute('aria-pressed', String(S.mode === 'easy'));
   $('modePro').setAttribute('aria-pressed', String(S.mode === 'pro'));
-  try { localStorage.setItem('jizura.mode', S.mode); } catch (e) {}
   if (mobile) mobileInit();
     if (easy) { showNow(); syncOut(); codecNoteSoon(); }
     if (easy) closeCutPick();
@@ -1650,7 +1641,7 @@ function mobileInit() {
 }
 
 /* ---------------- fx tab ---------------- */
-const FX = [['motion', '動きの強さ'], ['glitch', 'グリッチ'], ['chroma', '色ズレ'], ['decor', '装飾の量'], ['density', 'カットの細かさ'], ['texture', '質感'], ['bgSwitch', '背景の切替']];
+const FX = [['motion', '動態強度'], ['glitch', '故障風'], ['chroma', '色彩錯位'], ['decor', '裝飾量'], ['density', '片段密度'], ['texture', '質感'], ['bgSwitch', '背景切換']];
 function renderFx() {
   const box = $('fxSliders'); box.innerHTML = '';
   FX.forEach(([k, label]) => {
@@ -1674,7 +1665,7 @@ function renderFx() {
 }
 
 /* ---------------- technique tab ---------------- */
-const GROUPS = [['layout', 'レイアウト'], ['enter', '登場'], ['hold', '保持'], ['exit', '退場'], ['decor', '装飾'], ['treat', '文字の加工'], ['bg', '背景'], ['cam', 'カメラ'], ['fx', '画面効果'], ['trans', 'カット間のつなぎ']];
+const GROUPS = [['layout', '版面'], ['enter', '進場'], ['hold', '停留'], ['exit', '退場'], ['decor', '裝飾'], ['treat', '文字效果'], ['bg', '背景'], ['cam', '運鏡'], ['fx', '畫面效果'], ['trans', '片段轉場']];
 const openGroups = new Set();
 function techItems(g) { return J.order(g).filter(k => J.registry(g)[k] && !J.registry(g)[k].special); }
 
@@ -1716,9 +1707,9 @@ function paintTechCanvas(cv, g, k, t) {
   cv.dataset.ready = '1';
 }
 function techPaneOpen() {
-  const pane = $('techLists') && $('techLists').closest('.tabpane');
+  const pane = $('techLists') && $('techLists').offsetParent ? $('techLists').closest('.tabpane') : null;
   const pick = $('cutPick');
-  return (pane && !pane.hidden) || (pick && !pick.hidden);
+  return (pane && !pane.hidden) || (pick && !pick.hidden) || (J.editor && J.editor.partsOpen());
 }
 function ensurePreviewObs() {
   if (previewObs) return previewObs;
@@ -1783,7 +1774,7 @@ function renderTech() {
     d.addEventListener('toggle', () => { if (d.open) { openGroups.add(g); build(); queueThumbs(list); } else openGroups.delete(g); });
     const lked = !!locksOf().tech[g];
     d.innerHTML = `<summary><span class="tg-name">${label}</span><span class="tg-cnt mono">${onN}/${items.length}</span>`
-      + `<button type="button" class="icon ghost lk pro-only" data-lk="${g}" aria-pressed="${lked}" title="${lked ? LOCK_TITLE_OFF : TECH_LOCK_ON}">${ICON.lock}</button></summary><div class="tg-tools"><button class="ghost small" data-a="on">すべてON</button><button class="ghost small" data-a="off">すべてOFF</button><button class="ghost small" data-a="flip">反転</button></div>`;
+      + `<button type="button" class="icon ghost lk pro-only" data-lk="${g}" aria-pressed="${lked}" title="${lked ? LOCK_TITLE_OFF : TECH_LOCK_ON}">${ICON.lock}</button></summary><div class="tg-tools"><button class="ghost small" data-a="on">全部開啟</button><button class="ghost small" data-a="off">全部關閉</button><button class="ghost small" data-a="flip">反轉</button></div>`;
     const [tw, th] = (() => {
       const [W, H] = J.designSize(S.project.aspect || '16:9');
       const h = 90; return [Math.max(80, Math.round(h * W / H)), h];
@@ -1792,8 +1783,8 @@ function renderTech() {
     const fillCards = () => shown.forEach(k => {
       const l = document.createElement('label');
       l.className = 'tcard';
-      l.title = k + (tbl[k].tags && tbl[k].tags.length ? '（' + tbl[k].tags.map(t => (J.MOODS[t] ? J.MOODS[t].name : t)).join('・') + '）' : '');
-      if (!J.randomOk(S.project, g, k)) { l.classList.add('set-off'); l.title += tbl[k].extra && S.project.extra !== true ? '（追加分がオフのため、自動では選ばれません）' : tbl[k].set && !J.setOn(S.project, tbl[k].set) ? '（このセットがオフのため、自動では選ばれません）' : '（和風の演出がオフのため、自動では選ばれません）'; }
+      l.title = k + (tbl[k].tags && tbl[k].tags.length ? '（' + tbl[k].tags.map(t => (J.MOODS[t] ? J.MOODS[t].name : t)).join('、') + '）' : '');
+      if (!J.randomOk(S.project, g, k)) { l.classList.add('set-off'); l.title += tbl[k].extra && S.project.extra !== true ? '（已關閉新增效果，自動挑選時不會選用）' : tbl[k].set && !J.setOn(S.project, tbl[k].set) ? '（此組已關閉，自動選擇時不會選用）' : '（已關閉和風效果，自動挑選時不會選用）'; }
       l.innerHTML = `<canvas width="${tw}" height="${th}" data-g="${g}" data-k="${k}"></canvas><span class="tcard-name"><input type="checkbox" ${en[k] !== false ? 'checked' : ''}> <span>${escapeHtml(tbl[k].name)}</span>${setBadges(tbl[k])}</span>`;
       const cv = l.querySelector('canvas');
       l.querySelector('input').addEventListener('change', e => { en[k] = e.target.checked; S.project.mood = null; d.querySelector('.tg-cnt').textContent = `${items.filter(x => en[x] !== false).length}/${items.length}`; replanSoon(60); });
@@ -1833,19 +1824,19 @@ function syncOut() {
   document.querySelectorAll('.centerDirSel').forEach(el => { el.value = S.project.centerDir === 'lr' ? 'lr' : 'tb'; });
   const kb = $('keyBadge');
   kb.hidden = k === 'off';
-  if (k !== 'off') kb.innerHTML = `<i style="background:${J.KEY_BG[k]}"></i>${k === 'green' ? 'グリーンバック' : 'ブラックバック'}`;
+  if (k !== 'off') kb.innerHTML = `<i style="background:${J.KEY_BG[k]}"></i>${k === 'green' ? '綠幕' : '黑底'}`;
 }
 // the codec check is slow in some browsers: at start-up, let the first preview frames paint before asking
 function codecNoteSoon() { (window.requestIdleCallback || (f => setTimeout(f, 400)))(() => codecNote(), { timeout: 1500 }); }
 async function codecNote() {
   const [w, h] = J.outputSize(S.project);
   const vc = await J.pickVideoCodec(w, h, S.project.fps, 12e6);
-  $('codecNote').textContent = vc ? `このブラウザでは ${vc.label} で書き出します（${w}×${h} / ${S.project.fps}fps）。書き出し中はタブを開いたままにしてください。` : 'このブラウザは動画エンコード（WebCodecs）に対応していません。Chrome / Edge の最新版で開くか、連番PNGを使ってください。';
+  $('codecNote').textContent = vc ? `這個瀏覽器將以 ${vc.label} 輸出（${w}×${h} / ${S.project.fps}fps）。輸出期間請勿關閉這個分頁。` : '這個瀏覽器不支援影片編碼（WebCodecs）。請改用最新版 Chrome / Edge 開啟，或改為輸出 PNG 序列圖。';
   $('btnMP4').disabled = !vc; $('eMP4').disabled = !vc;
   ['btnMP4File', 'eMP4File'].forEach(id => { $(id).hidden = !vc || !canPickFile(); });
-  if (!vc) $('eMP4').title = 'このブラウザは MP4 書き出しに対応していません（Chrome / Edge 推奨）';
+  if (!vc) $('eMP4').title = '這個瀏覽器不支援輸出 MP4（建議使用 Chrome / Edge）';
 }
-const EXP_BTNS = ['btnMP4', 'btnPNG', 'btnPNGA', 'btnPNGL', 'eMP4', 'btnMP4File', 'eMP4File', 'ePNG', 'ePNGA', 'ePNGL'];
+const EXP_BTNS = ['btnMOV', 'btnMOVT', 'btnMP4', 'btnPNG', 'btnPNGA', 'btnPNGL', 'eMP4', 'btnMP4File', 'eMP4File', 'ePNG', 'ePNGA', 'ePNGL'];
 function baseName() {
   const k = J.keyMode(S.project);
   return ((S.project.title || 'jizura').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) || 'jizura') + (k ? (k === 'green' ? '_greenback' : '_blackback') : '');
@@ -1859,7 +1850,7 @@ async function runExport(kind) {
     try {
       const hnd = await window.showSaveFilePicker({ suggestedName: baseName() + rangeSuffix() + '.mp4', types: [{ description: 'MP4', accept: { 'video/mp4': ['.mp4'] } }] });
       file = await hnd.createWritable(); fileName = hnd.name;
-    } catch (e) { if (e && e.name === 'AbortError') return; toast('保存先を開けませんでした: ' + (e && e.message ? e.message : e)); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; toast('無法開啟儲存位置：' + (e && e.message ? e.message : e)); return; }
   }
   pause();
   const ac = new AbortController(); S.exporting = ac;
@@ -1876,35 +1867,41 @@ async function runExport(kind) {
   let wake = null; try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; }
   // スマホ: at most 1080p (phones run out of memory / encoder time at 1440p and 4K)
   const proj = S.mode === 'mobile' && (S.project.res || 1080) > 1080 ? Object.assign({}, S.project, { res: 1080 }) : S.project;
-  if (proj !== S.project) toast('スマホの画面では 1080p で書き出します');
+  if (proj !== S.project) toast('手機版面最高以 1080p 輸出');
   try {
     await J.ensureFonts(S.project.lyrics + (S.project.title || '') + (S.project.artist || '') + HUD_CHARS, J.fontsOfPlan(S.plan));
+    const gone = J.mediaMissing(S.plan);
+    if (gone.length) throw new Error(`找不到圖層「${gone.map(i => i.name).join('、')}」的檔案。請在圖層按「重新選擇檔案」，或先把它隱藏`);
     const lost = J.missingUserFonts(J.fontsOfPlan(S.plan).concat(Object.values(S.project.fonts || {})));
-    if (lost.length) throw new Error(`読み込んだ書体（${[...new Set(lost)].join('・')}）がこのブラウザにないため、書き出しを止めました。「フォント」から同じファイルを読み込み直すか、別の書体を選んでください`);
+    if (lost.length) throw new Error(`匯入的字型（${[...new Set(lost)].join('、')}）不在此瀏覽器中，已停止輸出。請在「字型」重新匯入同一個檔案，或選擇其他字型`);
     if (kind === 'mp4' || kind === 'mp4file') {
       const plan = S.plan, range = exportRange(), span = J.exportSpan(plan, range);
       const r = await J.exportMP4({ plan, project: proj, audio: S.project.includeAudio !== false ? S.audio : null, quality: S.project.quality || 'high', onProgress, signal: ac.signal, range, file });
       file = null;
-      txt.textContent = `完成 ${r.blob ? (r.blob.size / 1048576).toFixed(1) + 'MB・' : ''}${r.codec}${r.audio ? ' + ' + r.audio.toUpperCase() : ''}・${((performance.now() - t0) / 1000).toFixed(0)}秒`;
+      txt.textContent = `完成 ${r.blob ? (r.blob.size / 1048576).toFixed(1) + 'MB、' : ''}${r.codec}${r.audio ? ' + ' + r.audio.toUpperCase() : ''}、${((performance.now() - t0) / 1000).toFixed(0)}秒`;
       if (r.blob) {
         const name = baseName() + rangeSuffix() + '.mp4';
         const res = await J.saveFile(name, r.blob);
-        if (res === 'declined') txt.textContent += '（保存はキャンセルされました）';
+        if (res === 'declined') txt.textContent += '（已取消儲存）';
         offerShare(boxes, r.blob, name);
-      } else txt.textContent += `・「${fileName}」に保存しました`;
-      if (r.tried && r.tried.length) txt.textContent += '（最初の方法では失敗したため、別のエンコーダーで書き出しました）';
+      } else txt.textContent += `，已儲存至「${fileName}」`;
+      if (r.tried && r.tried.length) txt.textContent += '（第一種方式失敗，已改用其他編碼器輸出）';
       // audio that some players cannot play (Opus), or none at all: save the soundtrack as WAV next to it
       if (r.audioWanted && r.audio !== 'aac') {
         await J.saveFile(baseName() + rangeSuffix() + '_audio.wav', J.audioWav(S.audio.buffer, span.dur, span.t0, (plan.fadeOut && plan.fadeOut.audio) || 0));
-        txt.textContent += r.audio ? '。このブラウザでは音声が Opus になり、iPhone・QuickTime などでは音が出ないことがあるため、音声を WAV でも保存しました' : '。このブラウザは音声を書き出せないため、音声を WAV で別に保存しました（動画編集ソフトで重ねてください）';
-      } else if (S.project.includeAudio !== false && !S.audio && S.project.audioName) txt.textContent += '。曲が読み込まれていないため音声なしです（「曲を読み込む」から読み込み直してください）';
+        txt.textContent += r.audio ? '。此瀏覽器會以 Opus 編碼音訊，iPhone、QuickTime 等可能無法播放，因此另外將音訊存成 WAV' : '。此瀏覽器無法輸出音訊，因此將音訊另存成 WAV（請在影片剪輯軟體中合併）';
+      } else if (S.project.includeAudio !== false && !S.audio && S.project.audioName) txt.textContent += '。尚未匯入歌曲，因此影片沒有聲音（請從「匯入歌曲」重新載入）';
+    } else if (kind === 'mov' || kind === 'movt') {
+      const blob = await J.exportMOV({ plan: S.plan, project: proj, audio: S.project.includeAudio !== false ? S.audio : null, only: kind === 'movt' ? 'text' : null, onProgress, signal: ac.signal, range: exportRange() });
+      txt.textContent = `完成 ${(blob.size / 1048576).toFixed(1)}MB，透明 MOV（PNG 編碼）${S.audio && S.project.includeAudio !== false ? '，含歌曲' : ''}`;
+      await J.saveFile(baseName() + rangeSuffix() + (kind === 'movt' ? '_lyrics' : '') + '_alpha.mov', blob);
     } else {
       const blob = await J.exportPNGZip({ plan: S.plan, project: proj, transparent: kind === 'pnga', layers: kind === 'pngl', onProgress, signal: ac.signal, range: exportRange() });
       txt.textContent = `完成 ${(blob.size / 1048576).toFixed(1)}MB`;
       await J.saveFile(baseName() + rangeSuffix() + (kind === 'pnga' ? '_alpha' : kind === 'pngl' ? '_layers' : '') + '_png.zip', blob);
     }
   } catch (e) {
-    txt.textContent = 'エラー: ' + (e && e.message ? e.message : e);
+    txt.textContent = '錯誤：' + (e && e.message ? e.message : e);
     console.error(e);
     if (file) { try { await file.abort(); } catch (e2) {} }
   } finally {
@@ -1942,7 +1939,7 @@ function startTap(from = 0) {
   const t0 = from === 0 ? 0 : Math.max(0, prev.start + 0.01, cur.start - 2.5);      // a little before the line, never before the previous one
   pause(); seek(t0); updateTap();
   $('tapBtn').focus();
-  if (from > 0) toast(`${from + 1}行目からタップで同期します（${J.fmtTime(t0)} から再生）`);
+  if (from > 0) toast(`從第 ${from + 1} 行開始點擊對拍（從 ${J.fmtTime(t0)} 播放）`);
   // カウントダウン: 3, 2, 1 — then the song starts
   const tap = S.tap;
   if (opt.count) {
@@ -1955,7 +1952,7 @@ function startTap(from = 0) {
     step();
   } else play();
 }
-/* タップ同期の速さ・カウントダウン: remembered in this browser */
+/* タップ同期の速さ、カウントダウン: remembered in this browser */
 function tapOpts() {
   let o = null; try { o = JSON.parse(localStorage.getItem('jizura.tapOpts') || 'null'); } catch (e) {}
   const rate = o && [1, 0.75, 0.5].includes(+o.rate) ? +o.rate : 1;
@@ -1980,7 +1977,7 @@ function tapCut() {
   if (!S.tap || S.tap.counting || S.tap.cl == null) return;
   const li = S.tap.cl, k = S.tap.ck | 0, ln = S.plan.lines[li];
   const n = S.plan.cuts.filter(c => c.line === li && J.LAYOUTS[c.layout] && !J.LAYOUTS[c.layout].special).length;
-  if (!ln || k < 1 || k >= n) { toast('この行にはこれ以上カットがありません'); return; }
+  if (!ln || k < 1 || k >= n) { toast('這一行沒有更多片段'); return; }
   const cur = S.project.overrides[li] || {}, ct = Object.assign({}, cur.cutTime || {});
   S.tap.done.push({ cut: true, li, k, had: ct[k] });
   ct[k] = +Math.max(0, S.t - ln.start).toFixed(3);
@@ -2022,7 +2019,7 @@ function syncUI() {
   $('songTitle').value = S.project.title || ''; $('songArtist').value = S.project.artist || '';
   $('lyrics').value = S.project.lyrics;
   $('bpm').value = S.project.timing.bpm > 0 ? S.project.timing.bpm : '';
-  $('bpm').placeholder = S.audio ? `自動 ${S.audio.bpm}` : 'なし';
+  $('bpm').placeholder = S.audio ? `自動 ${S.audio.bpm}` : '無';
   $('offset').value = S.project.timing.offset ?? 0.4;
   $('lineScale').value = S.project.timing.lineScale ?? 1;
   $('snap').checked = !!S.project.timing.snap;
@@ -2045,7 +2042,7 @@ function bind() {
     remember();
     S.project.lang = e.target.value; replan(); renderFontRoles(); commit(); flushSave();
     const l = J.resolveLang(S.project);
-    toast((S.project.lang === 'auto' ? '歌詞の言語：自動判定 → ' : '歌詞の言語：') + J.LANG_LABEL[l]);
+    toast((S.project.lang === 'auto' ? '歌詞語言：自動偵測 → ' : '歌詞語言：') + J.LANG_LABEL[l]);
   });
   $('songTitle').addEventListener('input', e => { S.project.title = e.target.value; replanSoon(300); });
   $('songArtist').addEventListener('input', e => { S.project.artist = e.target.value; replanSoon(300); });
@@ -2139,7 +2136,7 @@ function bind() {
   $('tlIn').addEventListener('click', () => tlZoom(1.6));
   $('tlOut').addEventListener('click', () => tlZoom(1 / 1.6));
   $('tlFit').addEventListener('click', () => { TL.z = 1; TL.off = 0; drawTimeline(); });
-  $('btnUndoEdit').addEventListener('click', () => edGo(-1));
+  $('btnUndoEdit').addEventListener('click', () => edGo(-1)); $('btnRedoEdit').addEventListener('click', () => edGo(1));
   $('tapBack').addEventListener('click', tapBack);
   bindRangeUI();
   if ($('batchSelAll')) $('batchSelAll').addEventListener('click', () => {
@@ -2153,42 +2150,42 @@ function bind() {
     if (raw === '' || S.exporting || S.tap) return;
     const scope = ($('batchScope') && $('batchScope').value) || 'sel';
     const targets = targetLinesForScope(scope).filter(i => !S.plan.lines[i].interlude && !((S.project.overrides || {})[i] || {}).lock);
-    if (!targets.length) { toast('対象の行を選んでください'); return; }
+    if (!targets.length) { toast('請先選取目標行'); return; }
     const n = +raw;
     remember();
     targets.forEach(i => setOv(i, { cuts: n > 0 ? n : undefined, single: undefined, keptCuts: undefined }));
     replan(); commit();
-    toast(`${targets.length} 行に適用しました`);
+    toast(`已套用到 ${targets.length} 行`);
   });
   if ($('batchReroll')) $('batchReroll').addEventListener('click', () => {
     if (S.exporting || S.tap) return;
     const scope = ($('batchScope') && $('batchScope').value) || 'sel';
     const targets = targetLinesForScope(scope).filter(i => !((S.project.overrides || {})[i] || {}).lock);
-    if (!targets.length) { toast('対象の行を選んでください'); return; }
+    if (!targets.length) { toast('請先選取目標行'); return; }
     remember();
     targets.forEach(i => rerollOneLineNoCommit(i));
     replan(); commit();
-    toast(`${targets.length} 行に適用しました`);
+    toast(`已套用到 ${targets.length} 行`);
   });
   if ($('batchLock')) $('batchLock').addEventListener('click', () => {
     if (S.exporting || S.tap) return;
     const scope = ($('batchScope') && $('batchScope').value) || 'sel';
     const targets = targetLinesForScope(scope);
-    if (!targets.length) { toast('対象の行を選んでください'); return; }
+    if (!targets.length) { toast('請先選取目標行'); return; }
     remember();
     targets.forEach(i => setLineLockState(i, true));
     replan(); commit();
-    toast(`${targets.length} 行に適用しました`);
+    toast(`已套用到 ${targets.length} 行`);
   });
   if ($('batchUnlock')) $('batchUnlock').addEventListener('click', () => {
     if (S.exporting || S.tap) return;
     const scope = ($('batchScope') && $('batchScope').value) || 'sel';
     const targets = targetLinesForScope(scope);
-    if (!targets.length) { toast('対象の行を選んでください'); return; }
+    if (!targets.length) { toast('請先選取目標行'); return; }
     remember();
     targets.forEach(i => setLineLockState(i, false));
     replan(); commit();
-    toast(`${targets.length} 行に適用しました`);
+    toast(`已套用到 ${targets.length} 行`);
   });
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
@@ -2206,16 +2203,16 @@ function bind() {
     renderTech(); drawStyleGrid(); replan(); commit(); flushSave();
     toast(e.target.checked ? msgOn : msgOff);
   }));
-  setSwitch('extra-toggle', 'extra', true, '追加分の演出：使う', '追加分の演出：使わない（最初の公開版の演出だけ）');
-  setSwitch('wa-toggle', 'wa', true, '和風の演出：使う', '和風の演出：使わない（おまかせ・シャッフルで選ばれません）');
+  setSwitch('extra-toggle', 'extra', true, '新增效果：使用', '新增效果：不使用（只用首次公開版的效果）');
+  setSwitch('wa-toggle', 'wa', true, '和風效果：使用', '和風效果：不使用（隨機生成與重新排列不會選用）');
   setSwitch('star-toggle', 'star', false, J.STAR_THEME + ' ✓', J.STAR_THEME + ' ✕');
   setSwitch('whole-toggle', 'whole', false, J.castText('whole') + ' ✓', J.castText('whole') + ' ✕');
-  setSwitch('typo-toggle', 'typo', true, '文字PV系の部品：使う', '文字PV系の部品：使わない（おまかせ・シャッフルで選ばれません）');
-  setSwitch('kinetic-toggle', 'kinetic', true, 'キネティックの部品：使う', 'キネティックの部品：使わない（おまかせ・シャッフルで選ばれません）');
-  setSwitch('extra2-toggle', 'extra2', true, '追加分2の演出：使う', '追加分2の演出：使わない');
-  setSwitch('horror-toggle', 'horror', true, 'ホラーの演出：使う（おまかせの雰囲気に「ホラー」が加わります）', 'ホラーの演出：使わない');
-  setSwitch('unify-toggle', 'unify', true, '統一感：オン（パートごとにそろえ、キメ・モーフ・太さも使います）', '統一感：オフ');
-  setSwitch('typeset-toggle', 'typeset', true, '文字整列：オン（字間・助詞・英字・0.2秒先・効果控えめ）', '文字整列：オフ');
+  setSwitch('typo-toggle', 'typo', true, '文字排版零件：使用', '文字排版零件：不使用（隨機生成不會選用）');
+  setSwitch('kinetic-toggle', 'kinetic', true, '動態文字零件：使用', '動態文字零件：不使用（隨機生成不會選用）');
+  setSwitch('extra2-toggle', 'extra2', true, '新增特效 2：使用', '新增特效 2：不使用');
+  setSwitch('horror-toggle', 'horror', true, '恐怖特效：使用（隨機生成的氛圍會加入「恐怖」）', '恐怖特效：不使用');
+  setSwitch('unify-toggle', 'unify', true, '統一感：開啟（段落一致，並使用亮點、變形、粗細）', '統一感：關閉');
+  setSwitch('typeset-toggle', 'typeset', true, '文字排列：開啟（字距、助詞、英文、提前 0.2 秒、效果節制）', '文字排列：關閉');
   $('fxKoma').addEventListener('change', e => { const k = +e.target.value; S.project.fx.koma = k; S.project.fx.onTwos = k > 0; S.project.mood = null; replan(); });
   $('fxHud').addEventListener('change', e => { S.project.fx.hud = e.target.value; replan(); });
   $('fxHideNo').addEventListener('change', e => { remember(); S.project.fx.hideNo = e.target.checked; replan(); commit(); });
@@ -2235,8 +2232,8 @@ function bind() {
     const name = J.safeLocalFamily($('localFont').value); if (!name) return;
     const key = J.localFontKey(name);
     const weight = /bold|太|black|heavy|w[6-9]|[6-9]00/i.test(name) ? 700 : 400;
-    J.addUserFont(key, name + '（PC）', name, weight);
-    S.project.userFonts = (S.project.userFonts || []).filter(u => u.key !== key).concat([{ key, label: name + '（PC）', family: name, weight }]);
+    J.addUserFont(key, name + '（本機）', name, weight);
+    S.project.userFonts = (S.project.userFonts || []).filter(u => u.key !== key).concat([{ key, label: name + '（本機）', family: name, weight }]);
     S.project.fonts.display = key; $('localFont').value = '';
     fontKey = ''; renderFontRoles(); replan();
   });
@@ -2248,7 +2245,7 @@ function bind() {
       S.project.userFonts = (S.project.userFonts || []).filter(x => x.key !== uf.key).concat([uf]);
       S.project.fonts.display = uf.key; fontKey = ''; renderFontRoles(); replan(); flushSave();
     }
-    catch (err) { showMsg('フォントを読み込めませんでした'); setTimeout(() => showMsg(null), 2500); }
+    catch (err) { showMsg('無法載入字型'); setTimeout(() => showMsg(null), 2500); }
   });
   ['outAspect', 'eAspect'].forEach(id => $(id).addEventListener('change', e => { S.project.aspect = e.target.value; syncOut(); replan(); codecNote(); }));
   ['outRes', 'eRes'].forEach(id => $(id).addEventListener('change', e => { S.project.res = +e.target.value; syncOut(); autosave(); codecNote(); }));
@@ -2257,7 +2254,7 @@ function bind() {
   ['outKey', 'eKey'].forEach(id => $(id).addEventListener('change', e => {
     S.project.keyBg = e.target.value; syncOut(); replan(); flushSave();
     const k = J.keyMode(S.project);
-    toast(k ? `背景：${k === 'green' ? 'グリーンバック' : 'ブラックバック'}（白い文字と演出だけ）` : '背景：通常（スタイルの配色）');
+    toast(k ? `背景：${k === 'green' ? '綠幕' : '黑底'}（只有白色文字與效果）` : '背景：一般（風格的配色）');
   }));
   $('outAudio').addEventListener('change', e => { S.project.includeAudio = e.target.checked; autosave(); });
   if ($('outTail')) $('outTail').addEventListener('change', e => { S.project.timing.tail = J.clamp(parseFloat(e.target.value) || 0, 0, 30); replan(); });
@@ -2266,12 +2263,12 @@ function bind() {
   if ($('outFadeA')) $('outFadeA').addEventListener('change', e => { S.project.fadeOut = Object.assign({}, S.project.fadeOut, { audio: J.clamp(parseFloat(e.target.value) || 0, 0, 15) }); replan(); });
   document.querySelectorAll('.centerDirSel').forEach(el => el.addEventListener('change', e => {
     S.project.centerDir = e.target.value; syncOut(); replan(); flushSave();
-    toast(e.target.value === 'lr' ? '縦長の画面：左右に分けます' : '縦長の画面：上下に分けます');
+    toast(e.target.value === 'lr' ? '直式畫面：分成左右' : '直式畫面：分成上下');
   }));
   ['outCenter', 'eCenter'].forEach(id => $(id).addEventListener('change', e => {
     S.project.centerFree = e.target.checked; syncOut(); replan(); flushSave();
     const tall = S.plan.H > S.plan.W * 1.1 && S.project.centerDir !== 'lr';
-    toast(e.target.checked ? `中央を空けました：文字と演出を${tall ? '上下' : '左右'}に置きます` : '中央を空けるのをやめました');
+    toast(e.target.checked ? `已保留中央：文字與效果放在${tall ? '上下' : '左右'}` : '已取消保留中央');
   }));
   document.querySelectorAll('.ref-file').forEach(el => el.addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) loadRefFile(f); }));
   document.querySelectorAll('.ref-clear').forEach(el => el.addEventListener('click', () => clearRefMedia(false)));
@@ -2280,6 +2277,7 @@ function bind() {
   document.querySelectorAll('.ref-alpha').forEach(el => el.addEventListener('input', e => { REF.opacity = J.clamp((+e.target.value || 75) / 100, 0.1, 1); syncRefUI(); S.need = true; }));
   $('btnMP4').addEventListener('click', () => runExport('mp4'));
   ['btnMP4File', 'eMP4File'].forEach(id => $(id).addEventListener('click', () => runExport('mp4file')));
+  $('btnMOV').addEventListener('click', () => runExport('mov')); $('btnMOVT').addEventListener('click', () => runExport('movt'));
   $('btnPNG').addEventListener('click', () => runExport('png'));
   $('btnPNGA').addEventListener('click', () => runExport('pnga'));
   $('btnPNGL').addEventListener('click', () => runExport('pngl'));
@@ -2304,12 +2302,12 @@ function bind() {
   $('eMood').addEventListener('click', () => rerollPart('mood'));
   $('eCut').addEventListener('click', () => rerollPart('cut'));
   $('ePalette').addEventListener('click', () => { randomPalette(); restartPreview(); });
-  // 利用について（出力物の権利・ライセンス）
+  // 利用について（出力物の権利、ライセンス）
   const dlg = $('termsDlg');
   const openTerms = () => { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
   document.querySelectorAll('.terms-open').forEach(b => b.addEventListener('click', openTerms));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close ? dlg.close() : dlg.removeAttribute('open'); });   // click on the backdrop
-  $('btnSave').addEventListener('click', async () => { const p = Object.assign({}, S.project, { appVersion: '@VERSION@' }); J.saveFile(baseName() + '.jizura.json', JSON.stringify(J.castEmbed ? await J.castEmbed(p) : p, null, 1)); });
+  $('btnSave').addEventListener('click', async () => { const p = Object.assign({}, S.project, { appVersion: '@VERSION@' }); J.saveFile(baseName() + '.jizura.json', JSON.stringify(await J.editor.embed(await J.castEmbed(p)), null, 1)); });
   $('btnAE').addEventListener('click', () => J.saveFile(baseName() + rangeSuffix() + '_ae.json', JSON.stringify(J.planForAE(S.plan, S.project, exportRange()), null, 1)));
   audioNameDefault = $('audioName').textContent;
   $('btnClearLyrics').addEventListener('click', clearLyrics);
@@ -2322,7 +2320,7 @@ function bind() {
   ['btnLRC', 'eLRC'].forEach(id => $(id).addEventListener('click', saveLrc));
   $('btnReset').addEventListener('click', () => {
     const dlg = $('resetDlg');
-    if (!dlg || typeof dlg.showModal !== 'function') { if (window.confirm('歌詞・曲・設定・履歴をすべて消して、最初の状態に戻します。元に戻すことはできません。')) resetAll(); return; }
+    if (!dlg || typeof dlg.showModal !== 'function') { if (window.confirm('要清除歌詞、歌曲、設定與歷史，回到最初的狀態嗎？此操作無法復原。')) resetAll(); return; }
     dlg.returnValue = ''; dlg.showModal();
   });
   $('resetDlg').addEventListener('close', () => { if ($('resetDlg').returnValue === 'reset') resetAll(); });
@@ -2363,13 +2361,13 @@ function bind() {
 /* lyric file (.lrc / .txt, or .srt / .vtt subtitles): from the file input or dropped on the window */
 async function openLyricFile(f) {
   if (!f || S.tap || S.exporting) return;
-  if (f.size > 2e6) { toast('LRC ファイルが大きすぎます'); return; }
+  if (f.size > 2e6) { toast('LRC 檔案太大'); return; }
   let text = '';
   try { text = J.decodeLyricBytes(await f.arrayBuffer()); }
-  catch (err) { toast('LRC を読み込めませんでした'); return; }
-  if (S.project.lyrics.trim() && !window.confirm('今の歌詞を LRC の内容に置き換えます（行ごとの時刻・指定・書き出す範囲も消えます。「元に戻す」で戻せます）。よろしいですか？')) return;
+  catch (err) { toast('無法讀取 LRC'); return; }
+  if (S.project.lyrics.trim() && !window.confirm('要用 LRC 的內容取代目前的歌詞嗎？（各行時間、指定與輸出範圍也會清除。可用「復原」還原）')) return;
   // SRT / WebVTT subtitles: each block becomes a timed line, and a pause after a block's end time becomes an interlude
-  if (J.isSubtitleText(text)) { const sub = J.srtToLyrics(text); if (!sub) { toast('LRC を読み込めませんでした'); return; } loadLrc(sub.lyrics, sub); }
+  if (J.isSubtitleText(text)) { const sub = J.srtToLyrics(text); if (!sub) { toast('無法讀取 LRC'); return; } loadLrc(sub.lyrics, sub); }
   else loadLrc(text);
 }
 /* saved project (.json) */
@@ -2381,12 +2379,12 @@ async function openProjectFile(f) {
     const np = mergeProject(raw);
     if (S.tap) stopTap();
     pause();
-    S.project = np; if (J.castAdopt) J.castAdopt(raw, np);
+    S.project = np; if (J.castAdopt) J.castAdopt(raw, np); if (J.editor) await J.editor.adopt(raw, np);
     // another project: undo and 前の案 / 次の案 belonged to the old one
-    ED.undo = []; ED.redo = []; H.list = []; H.i = -1; lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
-    syncUI(); replan(); restoreFonts(); commit(); updateEditBtns(); flushSave();
+    H.list = []; H.i = -1; lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
+    syncUI(); replan(); restoreFonts(); commit(); unReset(); flushSave();
   }
-  catch (err) { showMsg('プロジェクトを読み込めませんでした'); setTimeout(() => showMsg(null), 2500); }
+  catch (err) { showMsg('無法開啟專案'); setTimeout(() => showMsg(null), 2500); }
 }
 /* files dropped anywhere on the window: a song, lyrics (LRC / SRT / VTT / text) or a saved project */
 function bindDrop() {
@@ -2406,9 +2404,9 @@ function bindDrop() {
     const proj = files.find(f => ext(f) === 'json');
     const lyr = files.find(f => ['lrc', 'srt', 'vtt', 'txt'].includes(ext(f)));
     if (proj) { openProjectFile(proj); return; }            // a project brings its own lyrics
-    const pics = files.filter(f => /^image\/(png|webp|jpeg|avif)$/.test(f.type));
-    if (pics.length && J.castAddFiles) { remember(); J.castAddFiles(pics); if (!song && !lyr) return; }
-    if (!song && !lyr) { toast('読み込めるのは 曲・歌詞（LRC / SRT）・プロジェクト（.json）です'); return; }
+    const pics = files.filter(f => f !== song && f !== lyr && J.isMediaFile(f));
+    if (pics.length) { J.editor.addMedia(pics); if (!song && !lyr) return; }
+    if (!song && !lyr) { toast('可以放進來的有圖片、影片、歌曲、歌詞（LRC、SRT）和專案檔'); return; }
     (async () => { if (lyr) await openLyricFile(lyr); if (song) loadAudioFile(song); })();
   });
 }
@@ -2417,42 +2415,42 @@ function bindDrop() {
 let audioSeq = 0;
 async function loadAudioFile(f, restored) {
   const my = ++audioSeq;                      // only the latest choice may win (an earlier, slower analysis is dropped)
-  $('audioName').textContent = '解析中…';
+  $('audioName').textContent = '分析中…';
   try {
     pause();
     const a = await J.analyzeAudio(f);
     if (my !== audioSeq) return false;
     S.audio = a;
-    $('audioName').textContent = `${f.name}（${J.fmtTime(S.audio.duration)}・約${S.audio.bpm}BPM）` + (restored ? '・前回の曲' : '');
+    $('audioName').textContent = `${f.name}（${J.fmtTime(S.audio.duration)}、約${S.audio.bpm}BPM）` + (restored ? ' · 上次的歌曲' : '');
     S.project.audioName = f.name;
     if (!restored && J.saveSong) J.saveSong(f);             // kept in this browser: a reload does not drop the song from exports
     S.project.timing.snap = true;
     syncUI(); replan();
     return true;
-  } catch (err) { if (my !== audioSeq) return false; $('audioName').textContent = '読み込めませんでした: ' + err.message; if (S.audio) { S.audio = null; $('bpm').placeholder = 'なし'; replan(); } return false; }
+  } catch (err) { if (my !== audioSeq) return false; $('audioName').textContent = '無法載入：' + err.message; if (S.audio) { S.audio = null; $('bpm').placeholder = '無'; replan(); } return false; }
 }
 
 /* ---------------- かんたんモードの案内ツアー ---------------- */
 const TOUR = [
-  { t: () => $('lyrics'), title: '1. 歌詞を入れる', text: '1行が1フレーズになります。空行で少し間が空き、[間奏 8] と書くと8秒の間奏（背景と装飾だけ）になります。' },
-  { t: () => $('audioFile').closest('label') || $('audioFile'), title: '2. 曲を読み込む', text: 'mp3 などを読み込むと拍を検出して、カットの切り替わりを合わせます。曲がなくても作れます。「タップで同期」で行の頭を合わせることもできます。' },
-  { t: () => $('btnOmakaseBig'), title: '3. おまかせで作る', text: 'スタイル・雰囲気・動き・配色・構成をまるごと決めます。押すたびに別の案になり、「◀ 前の案」で戻れます。' },
-  { t: () => $('btnPlay'), title: '4. 再生して確認する', text: '再生して見てみましょう。下のタイムラインでは、行の区切りをドラッグして動かせます（＋−で拡大）。' },
-  { t: () => $('lineList'), title: '5. 気になる行だけ直す', text: '行ごとに、歌詞を直す（✎）、カット数を決める、この行からタップし直す（◎）、この行だけ作り直す（サイコロ）ができます。' },
-  { t: () => $('eMP4').closest('.easy-sec') || $('eMP4'), title: '6. 書き出す', text: '画面比（縦長 9:16 など）と解像度を選んで MP4 を書き出します。「書き出す範囲」で選んだ行だけを書き出すこともできます。' },
+  { tab: 'lyrics', t: () => $('lyrics'), title: '1. 貼上歌詞', text: '一行就是一句。有歌曲的話，在下面匯入，片段會自動對齊節拍。' },
+  { tab: 'style', t: () => $('btnOmakaseBig'), title: '2. 選一個喜歡的版本', text: '每按一次，風格、動態和配色都會整組換新。按 ◀ 可以回到上一個。' },
+  { t: () => $('viewport'), title: '3. 點畫面上的東西就能改', text: '歌詞、裝飾、人物、圖片都可以直接點。出現外框後，拖曳移動，拉角落縮放，轉上面的圓點旋轉。' },
+  { tab: 'add', t: () => $('addTop'), title: '4. 加入自己的素材', text: '圖片、影片（含透明 MOV）、文字和特效，都會變成獨立的圖層。也可以把檔案直接拖進視窗。' },
+  { t: () => $('layerBox'), title: '5. 調整上下順序', text: '清單越上面，畫面上就越前面。拖曳可以換順序，眼睛可以隱藏。' },
+  { t: () => $('btnOut'), title: '6. 輸出', text: '輸出 MP4，或保留透明背景的 MOV。做錯了隨時可以按「復原」。' },
 ];
 const TR = { i: -1 };
 function tourShow(i) {
   const el = $('tour'), n = TOUR.length;
   if (i < 0 || i >= n) return tourEnd();
   TR.i = i;
-  const st = TOUR[i], tg = st.t();
+  const st = TOUR[i]; if (st.tab && J.editor) J.editor.tab(st.tab); const tg = st.t();
   el.hidden = false;
   el.querySelector('.tour-step').textContent = `${i + 1} / ${n}`;
   el.querySelector('.tour-title').textContent = st.title;
   el.querySelector('.tour-text').textContent = st.text;
   el.querySelector('.tour-prev').disabled = i === 0;
-  el.querySelector('.tour-next').textContent = i === n - 1 ? 'はじめる' : '次へ';
+  el.querySelector('.tour-next').textContent = i === n - 1 ? '開始' : '下一步';
   if (tg && tg.scrollIntoView) tg.scrollIntoView({ block: 'center', behavior: 'auto' });
   requestAnimationFrame(() => tourPlace(tg));
   el.querySelector('.tour-next').focus();
@@ -2470,7 +2468,6 @@ function tourPlace(tg) {
 }
 function tourStart() {
   if (S.exporting || S.tap) return;
-  if (S.mode !== 'easy') setMode('easy');
   pause(); tourShow(0);
 }
 function tourEnd() {
@@ -2500,7 +2497,7 @@ async function restoreFonts() {
   if (!list.length) return;
   const missing = await J.restoreUserFonts(list);
   fontKey = ''; renderFontRoles(); replan();
-  if (missing.length) toast(`読み込んだ書体（${missing.join('・')}）がこのブラウザにありません。「フォント」から同じファイルを読み込み直してください（それまでは近い書体で表示します）`);
+  if (missing.length) toast(`匯入的字型（${missing.join('、')}）不在此瀏覽器中。請在「字型」重新匯入同一個檔案（在那之前以相近的字型顯示）`);
 }
 
 /* ---------------- boot ---------------- */
@@ -2509,12 +2506,11 @@ function boot() {
   bind(); initVolume(); syncUI(); syncLoopBtn(); replan();
   restoreFonts();
   // first visit on a phone: スマホ mode
-  let mode = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'easy';
-  try { mode = localStorage.getItem('jizura.mode') || mode; } catch (e) {}
+  let mode = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'pro';
   setMode(mode); commit();
   bindTour();
   let seen = false; try { seen = localStorage.getItem('jizura.tourDone') === '1'; } catch (e) {}
-  if (!seen && S.mode === 'easy' && !window.__adobe_cep__) setTimeout(tourStart, 600);   // first visit: show the tour once
+  if (!seen && !window.__adobe_cep__) setTimeout(tourStart, 600);   // first visit: show the tour once
   // open on a representative frame (end of the first cut's entrance)
   const c0 = S.plan.cuts.find(c => c.line >= 0);
   if (c0) seek(c0.start + Math.min(c0.dur * 0.6, c0.inDur + 0.25));
@@ -2525,5 +2521,5 @@ function boot() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 J.ui = S;
 // hooks for hosts that embed the app (the After Effects CEP panel)
-J.uiApi = { toast, remember, commit, replan, syncUI, pause, seek, flushSave, loadAudioFile, restartPreview, exportRange, exportRangeLines };
+J.uiApi = { toast, remember, commit, replan, syncUI, pause, play, seek, edGo, unMark, tlView, sizeViewport, drawTimeline, codecNote, queueThumbs, kickPreviewLoop, renderFontRoles, renderColors, fontSelectOptions, toggleCutPick, lyricCutK, setCutTech, autosave, runExport, resetFont: () => { fontKey = ''; }, flushSave, loadAudioFile, restartPreview, exportRange, exportRangeLines };
 })();

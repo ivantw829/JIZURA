@@ -16,20 +16,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check translations (all localized editions)
-        run: python3 tools/check_i18n.py
-      - name: Build browser editions and syntax-check inline JS
+      - name: 建置網頁並檢查語法
         run: |
           python3 build.py
           python3 tools/check_page_js.py
-      - name: Run planner, beat tracking, and seed compatibility checks
+      - name: 編排、節拍與種子相容
         run: |
           node tools/test_open_punct_chunks.js
           node tools/test_local_reroll.js
           node tools/test_beat_tracking.js
           node tools/check_seed_compat.js
           python3 tools/test_lyric_encoding.py
-      - name: Build and verify After Effects script on emulated AE DOM
+      - name: 建置 After Effects 面板並在模擬環境檢查
         run: |
           node tools/export_ae_data.js
           python3 build_ae.py

@@ -9,5 +9,5 @@ rm -rf "$DEST/com.852wa.jizura"
 cp -R "$HERE/com.852wa.jizura" "$DEST/"
 for v in 10 11 12 13 14; do defaults write "com.adobe.CSXS.$v" PlayerDebugMode 1; done
 killall cfprefsd 2>/dev/null || true
-echo "Installed: $DEST/com.852wa.jizura"
-echo "Restart After Effects, then open Window > Extensions > JIZURA."
+echo "已安裝： $DEST/com.852wa.jizura"
+echo "重新啟動 After Effects，再開啟「視窗 > 延伸功能 > JIZURA」。"

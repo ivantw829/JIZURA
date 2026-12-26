@@ -170,6 +170,12 @@ J.drawItem = (env, it) => {
   if (ghostPass && it.ghost === false) return null;
   if (!it.text || it.size <= 0.5) return null;
   if (J.hideDecoText(env, it.text)) return null;
+  // 這個物件指定了字型或顏色（圖層編輯）
+  if (env.txt && !it._ov) {
+    const q = env.txt; it = Object.assign({}, it, { _ov: true });
+    if (q.f && J.FONTS[q.f]) { it.font = q.f; delete it._lay; }
+    if (q.c && !ghostPass && it.color !== q.bg) { it.color = q.c; it.gradient = null; it.pattern = null; if (it.strokeColor && it.strokeColor !== q.bg) it.strokeColor = q.c; if (it.charFn) { const f = it.charFn; it.charFn = (...a) => { const c = f(...a); return c && c.color && c.color !== q.bg ? Object.assign({}, c, { color: null }) : c; }; } }
+  }
   if (!env.inLayer && !env.glyphLog && !env.hideText && env.allowFilter && !it.pieceFn && ((it.blur || 0) > 0.4 || (it.shadow && !ghostPass && (it.shadow.blur || 0) * (env.scale || 1) > 6))) {
     const r = drawItemLayered(env, it);
     if (r !== undefined) return r;

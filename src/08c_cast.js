@@ -34,7 +34,7 @@ J.castLineClean = o => {
   if (o.off === true) r.off = true; if (typeof o.front === 'boolean') r.front = o.front; if (typeof o.flip === 'boolean') r.flip = o.flip;
   if (typeof o.who === 'string' && ID.test(o.who)) r.who = o.who; if (typeof o.two === 'string' && (o.two === '-' || ID.test(o.two))) r.two = o.two;
   if (SIDES.includes(o.side)) r.side = o.side; if (SIZES.includes(o.size)) r.size = o.size;
-  n('dx', -1, 1); n('dy', -1, 1); n('k', 0.3, 3);
+  n('r', -180, 180); n('dx', -1, 1); n('dy', -1, 1); n('k', 0.3, 3);
   return Object.keys(r).length ? r : null;
 };
 
@@ -111,7 +111,7 @@ J.castPlan = (project, lines, W, H) => {
     const o = J.castLineClean(project.overrides && project.overrides[li] && project.overrides[li].cast) || {};
     if (side === 'C') side = r4 < 0.5 ? 'L' : 'R', prev = 'C' + size;   // the next line goes on from a side
     if (o.off) return;
-    const S = { line: li, side: o.side || prev[0], size: o.size || size, who: ids.includes(o.who) ? o.who : ids[who], two: null, front: !!o.front, flip: !!o.flip, dx: o.dx || 0, dy: o.dy || 0, k: o.k || 1, alt: r3 < 0.5, seed: J.h(li, 91, project.seed | 0) };
+    const S = { line: li, side: o.side || prev[0], size: o.size || size, who: ids.includes(o.who) ? o.who : ids[who], two: null, front: !!o.front, flip: !!o.flip, dx: o.dx || 0, dy: o.dy || 0, k: o.k || 1, r: o.r || 0, alt: r3 < 0.5, seed: J.h(li, 91, project.seed | 0) };
     if (ids.length > 1 && (o.two ? o.two !== '-' : C.mix === 'duo' && r3 < 0.45)) { S.two = ids.includes(o.two) ? o.two : ids[(ids.indexOf(S.who) + 1) % ids.length]; if (S.two === S.who) S.two = null; }
     if (S.two) { S.side = 'C'; if (S.size === 'full') S.size = 'bust'; }
     S.zone = C.reserve ? J.castZone(W, H, S.side, S.size, S.alt) : null;
@@ -149,7 +149,7 @@ J.drawCast = (ctx, plan, t, o) => {
     const art = ART.get(id); if (!art) return;
     const p = J.castPose(S, art, W, H, second), from = (second || (!S.two && S.side === 'R')) ? 1 : S.side === 'C' && !S.two ? 0 : -1, dx = from * W * 0.05 * (1 - inn), flip = S.flip !== (second === true);
     const put = (img, ox, al, k = 1) => {
-      ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x + dx + ox, p.y + p.h * 0.36); ctx.scale(z * k * (flip ? -1 : 1), z * k); ctx.drawImage(img, -p.w / 2, -p.h * 0.36, p.w, p.h); ctx.restore();
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x + dx + ox, p.y + p.h * 0.36); if (S.r) { ctx.translate(0, p.h * 0.14); ctx.rotate(S.r * J.DEG); ctx.translate(0, -p.h * 0.14); } ctx.scale(z * k * (flip ? -1 : 1), z * k); ctx.drawImage(img, -p.w / 2, -p.h * 0.36, p.w, p.h); ctx.restore();
     };
     if (P.halo > 0.02 && !art.opaque) {
       const R = Math.min(p.w, H) * 0.95, gx = p.x + dx, gy = p.y + p.h * 0.3, g = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);

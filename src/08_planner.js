@@ -27,6 +27,7 @@ J.defaultProject = () => ({
   unify: false,                   // 統一感: part palettes, repeats shown the same way, キメ, モーフ, 太さ
   typeset: false,                 // 文字整列: kana tracking, small particles / big first character, Latin sizing, 0.2 s lead, restraint
   centerDir: 'tb',                // 中央を空ける on tall frames: 'tb' = top / bottom, 'lr' = left / right
+  layers: null,                   // 圖層（src/09b_layers.js）；null = 沒有動過
   cast: null,                     // 人物素材: pictures staged with the lyrics (J.castDefault, src/08c_cast.js); null = none
   whole: false,                   // 整句一起動: random picks only use motions that move a phrase in one piece, without overshoot
   centerFree: false,              // 中央を空ける: lay the cuts out in side bands (left / right or top / bottom) around a character
@@ -774,6 +775,10 @@ J.plan = (project, audio) => {
     const shots = plan.lines.filter(l => castShots[l.index]).map((l, i) => Object.assign({}, castShots[l.index], { i, start: l.start, end: l.visEnd != null ? Math.max(l.visEnd, Math.min(l.end, l.visEnd + 0.35)) : l.end }));
     const C = project.cast; plan.cast = { shots, look: { tone: C.tone || 'none', ghost: C.ghost ?? 0.5, halo: C.halo ?? 0.5, push: C.push ?? 0.5, alpha: C.alpha ?? 1 } };
   }
+  // 逐物件的調整（位置、大小、角度、顏色…）：project.overrides[行].el
+  { const n = {}; plan.cuts.forEach(c => { c.k = n[c.line] = (n[c.line] ?? -1) + 1; const o = (project.overrides || {})[c.line < 0 ? 'title' : c.line]; if (o && o.el && Object.keys(o.el).length) c.el = o.el; }); }
+  plan.textColor = (project.colors && project.colors.allFg && !plan.keyBg && project.colors.allFg) || null;
+  if (J.layersPlan) plan.layers = J.layersPlan(project);
   if (project.whole) plan.events = plan.events.filter(e => e.type !== 'shake');
   plan.events.sort((a, b) => a.t - b.t);
   plan.energy = audio && audio.energy ? audio.energy : null;
@@ -1083,6 +1088,7 @@ function pickHold(rng, en, fx, history) {
   });
   return cands.length ? rng.wpick(cands) : 'still';
 }
+J.decorParams = (seed, k) => decorParams(J.rng(seed | 0), k);
 function decorParams(rng, k) {
   return { id: k, seed: rng.int(1, 1e9), n: rng.int(1, 3) + (k === 'shapes' ? 3 : 0) + (k === 'sparks' ? 4 : 0), right: rng.chance(0.5), low: rng.chance(0.5), accent: rng.chance(0.4), corner: rng.chance(0.5), big: rng.chance(0.4), mode: rng.pick(['count', 'index']), from: rng.int(0, 20), to: rng.int(30, 999), v: rng.int(0, 5), r: rng() };
 }
@@ -1145,7 +1151,6 @@ function pickFx(rng, st, en, fx, emph, fxHist, kind) {
 
 /* one-cut (or two-cut, for transitions) plan used by the 手法 tab thumbnails */
 J.previewPlan = (project, group, key) => {
-  const enUI = typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en';
   const st = J.resolveStyle(project);
   const fx = Object.assign({}, J.defaultProject().fx, project.fx || {}, {
     glitch: group === 'fx' ? 0.85 : 0,
@@ -1155,12 +1160,12 @@ J.previewPlan = (project, group, key) => {
   });
   const [W, H] = J.designSize(project.aspect || '16:9');
   const rng = J.rng(J.h(J.sid(String(group) + ':' + String(key)), 11, 22));
-  let text = enUI ? 'Lyric' : '字面';
+  let text = '字面';
   if (group === 'layout') {
     const L0 = J.LAYOUTS[key];
     const n2 = [...text.replace(/\s+/g, '')].length;
-    if (L0 && L0.fits && !L0.fits(n2)) text = enUI ? 'color of dawn' : '夜明けの色を';
-    if (L0 && L0.fits && !L0.fits([...text.replace(/\s+/g, '')].length)) text = enUI ? 'I remember the color of dawn' : '夜明けの色を覚えてる';
+    if (L0 && L0.fits && !L0.fits(n2)) text = '夜明けの色を';
+    if (L0 && L0.fits && !L0.fits([...text.replace(/\s+/g, '')].length)) text = '夜明けの色を覚えてる';
   }
   const nn = [...text.replace(/\s+/g, '')].length;
   const dur = 2.4;
@@ -1205,8 +1210,8 @@ J.previewPlan = (project, group, key) => {
     const TD = J.TRANS[key];
     const transDur = J.clamp(TD.dur || 0.35, 0.18, 0.7);
     const transP = TD.plan ? (TD.plan(rng, st) || {}) : {};
-    const tA = enUI ? 'BEFORE' : '前のカット';
-    const tB = enUI ? 'AFTER' : '字面';
+    const tA = '前のカット';
+    const tB = '字面';
     let pA = {}, pB = {};
     try { pA = J.LAYOUTS.center.plan(rng, { text: tA, n: [...tA].length, W, H, dur: 1.2 }, st) || {}; } catch (e) {}
     try { pB = J.LAYOUTS.center.plan(rng, { text: tB, n: [...tB].length, W, H, dur: 1.2 }, st) || {}; } catch (e) {}

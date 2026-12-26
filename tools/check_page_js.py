@@ -3,9 +3,8 @@ usage: python3 tools/check_page_js.py [page.html ...]   (no args = all built edi
 import os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT); os.chdir(ROOT)
-from app import i18n
 
-pages = sys.argv[1:] or [(f + '/' if f else '') + 'index.html' for _, f, _, _ in i18n.EDITIONS]
+pages = sys.argv[1:] or ['index.html']
 all_ok = True
 for page in pages:
     if not os.path.exists(page):

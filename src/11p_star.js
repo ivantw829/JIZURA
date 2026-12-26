@@ -2,9 +2,7 @@
 (() => {
 'use strict';
 const E = J.E, P = 'star', clamp = J.clamp;
-/* part names per edition (the shared label scripts only know the upstream parts) */
-const LG = typeof document !== 'undefined' && document.documentElement ? document.documentElement.lang || 'ja' : 'ja';
-const N = (ja, en, hant, hans) => { const n = /^zh-Hant/i.test(LG) ? hant : /^zh/i.test(LG) ? hans || hant : /^ja/i.test(LG) ? ja : en; return { name: n, en: n }; };
+const N = (ja, en, hant) => ({ name: hant });
 const reg = (g, k, nm, def) => J.register(g, k, Object.assign(N(...nm), { set: P }, def), P);
 const ALL = ['graphic', 'emotional', 'calm', 'editorial', 'pop'];
 const glide = u => 1 - Math.exp(-7 * u) * (1 - u);            // fast, then settles; exactly 1 at u = 1
@@ -157,5 +155,5 @@ style('starviolet', ['星夜・紫', 'Starry Violet', '星夜・紫', '星夜・
 style('starwhite', ['白夜', 'White Night', '白夜', '白夜'], ['白地・紺の明朝', 'Pale ground, navy serif', '白底・深藍明體', '白底・深蓝宋体'], [
   { bg: '#EDEDF8', fg: '#0B0B24', sub: '#4C4F7A', accent: '#2A1FE0', accent2: '#8A5BE8', ink: '#0B0B24', dim: '#DCDCEE', ghostA: '#8C99FF', ghostB: '#B07CFF' },
   { bg: '#0B0B24', fg: '#F4F4FF', sub: '#A9ACD6', accent: '#8C99FF', accent2: '#B07CFF', ink: '#F4F4FF', dim: '#1B1B3C', ghostA: '#4D5BFF', ghostB: '#B07CFF' }]);
-J.STAR_THEME = N('星夜', 'Starry', '星夜', '星夜').name;
+J.STAR_THEME = '星夜';
 })();
