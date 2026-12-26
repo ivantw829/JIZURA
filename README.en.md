@@ -1,10 +1,10 @@
 # JIZURA — Lyric Motion Video Maker
 
-> **This is a fork** of [852wa/JIZURA](https://github.com/852wa/JIZURA) by hakoniwa (MIT License). It adds pictures staged with the lyrics (Cast), the Starry part set, whole-phrase motion and a new interface. See v0.15.0 in the [CHANGELOG](CHANGELOG.md); a guide in Traditional Chinese is in [README.zh-hant.md](README.zh-hant.md).
+> **This is a fork** of [852wa/JIZURA](https://github.com/852wa/JIZURA) by hakoniwa (MIT License). It adds pictures staged with the lyrics (Cast), the Starry part set, whole-phrase motion and a new interface. See v0.15.0 in the [CHANGELOG](CHANGELOG.md); a guide in Traditional Chinese is in [README.md](README.md).
 
 Turn lyrics into animated lyric videos in your browser. JIZURA combines layouts, entrances, holds, exits, decorations, text treatments, backgrounds, camera moves, effects and transitions. Change the seed or press **Create a variation** to explore another arrangement.
 
-**[Open the English app](https://852wa.github.io/JIZURA/en/)** · [Bahasa Indonesia](https://852wa.github.io/JIZURA/id/) · [Tiếng Việt](https://852wa.github.io/JIZURA/vi/) · [Vietnamese guide](README.vi.md) · [日本語版](https://852wa.github.io/JIZURA/) · [繁體中文](https://852wa.github.io/JIZURA/zh-hant/) · [简体中文](https://852wa.github.io/JIZURA/zh-hans/) · [한국어](https://852wa.github.io/JIZURA/ko/) · [Korean guide](README.ko.md) · [Japanese guide](README.md)
+**[Open the English app](https://852wa.github.io/JIZURA/en/)** · [Bahasa Indonesia](https://852wa.github.io/JIZURA/id/) · [Tiếng Việt](https://852wa.github.io/JIZURA/vi/) · [Vietnamese guide](README.vi.md) · [日本語版](https://852wa.github.io/JIZURA/) · [繁體中文](https://852wa.github.io/JIZURA/zh-hant/) · [简体中文](https://852wa.github.io/JIZURA/zh-hans/) · [한국어](https://852wa.github.io/JIZURA/ko/) · [Korean guide](README.ko.md) · [Japanese guide](README.ja.md)
 
 The Japanese, English, Indonesian, Vietnamese, Traditional Chinese, Simplified Chinese and Korean browser editions share the same project format and saved browser data. Use the language links at the top of the editor to switch editions without changing your lyrics or settings. English After Effects panels are available as [ScriptUI](https://852wa.github.io/JIZURA/JIZURA_AE_en.jsx) and [CEP](https://852wa.github.io/JIZURA/JIZURA_CEP_en.zip) downloads. The AE JSON format is the same in both languages.
 
