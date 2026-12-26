@@ -187,6 +187,15 @@ also joins that part set, so its entries need both switches; 和風 entries carr
 has `en` (its English name, used by the non-Japanese editions). Adding to 追加分2 must not change what random picks give with
 the switch off.
 
+### 星夜 (star)
+`src/11p_star.js`: long stars, heavy mincho, phrases that move in one piece and settle without overshoot (`project.star`, off by
+default; the 星夜 theme turns it on). Names are given per edition with `N(ja, en, zh-Hant, zh-Hans)`. With `project.whole` on, random
+picks only use entrances / holds / exits that pass `J.wholeOk` (`src/08c_cast.js`), which runs each recipe on a dummy item.
+
+### 人物素材 (cast)
+When pictures are staged, a cut may be laid out in part of the frame: `env.W` / `env.H` are the size of that area and `env.zone` is set.
+Layouts marked `busy` are not picked there.
+
 ### Avoid near-duplicates
 Before designing, list what already exists in your group: `node -e` is not enough for visuals — run
 `python3 dev/overview.py <group> out/ov t_all` (after `python3 dev/build_test.py all --all-packs`) and look at the grid. Every

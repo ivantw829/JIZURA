@@ -119,6 +119,9 @@ class Renderer {
       ctx.restore();
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
     }
+    // 人物素材 behind the lyrics (not on the key backgrounds, which are white-on-black for compositing)
+    const castOn = plan.cast && J.drawCast && !key && !opt.glyphLog && !opt.noCast;
+    if (castOn && layer !== 'front') J.drawCast(ctx, plan, t, { depth: 'back', sc, transparent: !!opt.transparent });
     const shx = J.rs(step, 71) * shake * 16 * u, shy = J.rs(step, 72) * shake * 11 * u;
     // ---------- content passes ----------
     const passes = [
@@ -158,7 +161,7 @@ class Renderer {
       const csc = st.schemes[cut.scheme % st.schemes.length] || st.schemes[0];
       const lt = tp - cut.start;
       const X = LX || ctx;
-      const Z = plan.centerFree && cut.zone ? cut.zone : null;
+      const Z = (plan.centerFree || plan.castZones) && cut.zone ? cut.zone : null;
       const env = this.makeEnv(X, plan, cut, csc, {
         pass: P.pass, passColor: P.pass === 'A' ? csc.ghostA : P.pass === 'B' ? csc.ghostB : null,
         t: tp, lt, ltb: lt + P.lag, step: Math.floor(tp / clock + 1e-6), scale, allowFilter, energy, beat: beatInfo, layer, zone: Z,
@@ -193,6 +196,7 @@ class Renderer {
       const k = J.clamp(mlt / MC.morph.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       this.drawMorph(ctx, L, e, allowFilter);
     }
+    if (castOn && layer !== 'back') J.drawCast(ctx, plan, t, { depth: 'front', sc, transparent: !!opt.transparent });
     // ---------- cut-to-cut transition: composite the previous cut's resting frame with this one ----------
     if (!opt.noTrans && mainCut && mainCut.trans && J.TRANS[mainCut.trans] && mainCut.index > 0) {
       const lt = tq - mainCut.start, dur = mainCut.transDur || 0.35;

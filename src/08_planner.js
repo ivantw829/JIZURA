@@ -27,6 +27,8 @@ J.defaultProject = () => ({
   unify: false,                   // 統一感: part palettes, repeats shown the same way, キメ, モーフ, 太さ
   typeset: false,                 // 文字整列: kana tracking, small particles / big first character, Latin sizing, 0.2 s lead, restraint
   centerDir: 'tb',                // 中央を空ける on tall frames: 'tb' = top / bottom, 'lr' = left / right
+  cast: null,                     // 人物素材: pictures staged with the lyrics (J.castDefault, src/08c_cast.js); null = none
+  whole: false,                   // 整句一起動: random picks only use motions that move a phrase in one piece, without overshoot
   centerFree: false,              // 中央を空ける: lay the cuts out in side bands (left / right or top / bottom) around a character
   seed: 20260922,
   aspect: '16:9', res: 1080, fps: 24,
@@ -334,7 +336,14 @@ J.plan = (project, audio) => {
   // ones — alternating line by line; the centre keeps only the full-frame background and screen effects
   const zones = project.centerFree ? J.sideZones(W, H, project.centerDir) : null;
   // the lyric of every cut is split in two: the first half in band 0 (left / top), the second in band 1 (right / bottom)
-  const zoneOf = () => (zones ? Object.assign({}, zones[0]) : null);
+  // 人物素材: one staged picture per line; its lyric is laid out in the area the picture leaves free
+  const castShots = J.castPlan ? J.castPlan(project, parsed.lines, W, H) : null;
+  const castZones = !!(castShots && project.cast.reserve !== false);
+  const zoneOf = li => (zones ? Object.assign({}, zones[0]) : castZones && castShots[li] && castShots[li].zone ? Object.assign({}, castShots[li].zone) : null);
+  if (castZones) { if (en.bg) en.bg.bigChar = false; for (const k of J.LAYOUT_ORDER) if (J.LAYOUTS[k].busy || k === 'huge') en.layout[k] = false; }
+  // a low, wide area (under a centred picture) has no room for vertical type
+  const enWide = castZones ? Object.assign({}, en, { layout: Object.fromEntries(Object.entries(en.layout).map(([k, v]) => [k, v && !/^(vcols|columnsBig|stColumns|stCorner|stack|circle|ring|staircase|corners)$|vert|column|tategaki/i.test(k)])) }) : en;
+  if (project.whole && J.wholeOk) for (const g of ['enter', 'exit', 'hold', 'cam']) for (const k of J.order(g)) if (en[g][k] && !J.wholeOk(g, k)) en[g][k] = false;
   if (zones && en.bg) en.bg.bigChar = false;               // the one background that draws the lyric itself (big, centred)
   const plan = {
     version: 1, generator: 'JIZURA', appVersion: '@VERSION@', title, artist, W, H, fps: project.fps || 24,
@@ -342,7 +351,7 @@ J.plan = (project, audio) => {
     lines: [], cuts: [], events: [], beats: audio && audio.beats ? audio.beats.slice() : [],
     hud: fx.hud === 'on' ? true : fx.hud === 'off' ? false : !!st.hud,
     keyBg: J.keyMode ? J.keyMode(project) : null,   // 'green' | 'black' | null — 合成用の背景
-    centerFree: !!zones, zones,
+    centerFree: !!zones, zones, castZones,
     typeset: !!project.typeset, unify: !!project.unify,
     fadeOut: { video: Math.max(0, +((project.fadeOut && project.fadeOut.video) || 0)), audio: Math.max(0, +((project.fadeOut && project.fadeOut.audio) || 0)) },
     lang: J.resolveLang ? J.resolveLang(project) : 'ja',   // 歌詞の言語 (auto → detected)
@@ -465,7 +474,7 @@ J.plan = (project, audio) => {
     let nC = Math.round(D / L);
     const maxC = chunks.length + (chunks.length >= 2 && D > 2.0 ? 1 : 0);
     nC = J.clamp(nC, 1, Math.max(1, maxC));
-    const ovAny = Object.keys(ov).some(k2 => !['lock', 'lockedSeed', 'lockedCuts', 'keptCuts', 'seed', 'reroll', 'cutTech', 'cutLayouts', 'cutQuiet', 'cutTime'].includes(k2));
+    const ovAny = Object.keys(ov).some(k2 => !['lock', 'lockedSeed', 'lockedCuts', 'keptCuts', 'seed', 'reroll', 'cutTech', 'cutLayouts', 'cutQuiet', 'cutTime', 'cast'].includes(k2));
     const kime = !!(U && U.kime.has(li) && !ov.cuts);
     if (ov.single || kime) nC = 1;
     if (zones) nC = Math.max(1, Math.min(nC, Math.floor(chunks.length / 2)));   // 中央を空ける: each cut is split in two, so keep ≥ 2 words per cut
@@ -521,7 +530,7 @@ J.plan = (project, audio) => {
         const Z = zoneOf(li), LW = Z ? Z.w : W, LH = Z ? Z.h : H;       // the frame this cut is laid out in
         const UU = U && !ovAny && !isLocalReroll ? U : null;            // per-line settings & local reroll win over 統一感
         const tech = cutTechOf(ov, k);                                  // このカットだけの指定
-        let layout = ov.layout && J.LAYOUTS[ov.layout] ? ov.layout : pickLayout(rng, st, en, nn, dur, history, emph, u.recap, LH > LW);
+        let layout = ov.layout && J.LAYOUTS[ov.layout] ? ov.layout : pickLayout(rng, st, castZones && Z && LW > LH * 2.4 ? enWide : en, nn, dur, history, emph, u.recap, LH > LW);
         if (UU) layout = UU.layout(li, layout, { nn, dur, emph, kime, rng, portrait: LH > LW, recap: u.recap });
         let enter = ov.enter && J.ENTER[ov.enter] ? ov.enter : pickEnter(rng, st, en, layout, dur, history, emph, nn);
         let exit = ov.exit && J.EXIT[ov.exit] ? ov.exit : pickExit(rng, st, en, layout, dur, k === units.length - 1, history);
@@ -757,10 +766,15 @@ J.plan = (project, audio) => {
   plan.cuts.sort((a, b) => a.start - b.start);
   plan.cuts.forEach((c, i) => {
     c.index = i;
-    if (!zones || c.zone) return;
+    if (!zones || c.zone) return;   // (人物素材: a cut without a picture keeps the whole frame)
     if (c.layout === 'interlude') { c.params = Object.assign({}, c.params, { showTitle: false }); return; }   // no lyric: the whole frame
     c.zone = zoneOf(c.line);
   });
+  if (castShots) {
+    const shots = plan.lines.filter(l => castShots[l.index]).map((l, i) => Object.assign({}, castShots[l.index], { i, start: l.start, end: l.visEnd != null ? Math.max(l.visEnd, Math.min(l.end, l.visEnd + 0.35)) : l.end }));
+    const C = project.cast; plan.cast = { shots, look: { tone: C.tone || 'none', ghost: C.ghost ?? 0.5, halo: C.halo ?? 0.5, push: C.push ?? 0.5, alpha: C.alpha ?? 1 } };
+  }
+  if (project.whole) plan.events = plan.events.filter(e => e.type !== 'shake');
   plan.events.sort((a, b) => a.t - b.t);
   plan.energy = audio && audio.energy ? audio.energy : null;
   plan.energyRate = audio && audio.energyRate ? audio.energyRate : 0;

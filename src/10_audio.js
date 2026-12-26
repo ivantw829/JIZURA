@@ -246,6 +246,10 @@ J.saveFontData = async (key, data) => {
 J.loadFontData = async (key) => {
   try { const db = await IDB.open(); const rec = await new Promise((res, rej) => { const tx = db.transaction('files', 'readonly'); const q = tx.objectStore('files').get('font:' + key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); return rec && rec.data ? rec.data : null; } catch (e) { return null; }
 };
+/* pictures of the cast (人物素材): same store, one record per picture */
+J.saveCastFile = async (id, blob) => { try { const db = await IDB.open(), data = await blob.arrayBuffer(); await new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put({ type: blob.type, data }, 'cast:' + id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { return false; } };
+J.loadCastFile = async id => { try { const db = await IDB.open(), rec = await new Promise((res, rej) => { const q = db.transaction('files', 'readonly').objectStore('files').get('cast:' + id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); return rec && rec.data ? new Blob([rec.data], { type: rec.type || 'image/png' }) : null; } catch (e) { return null; } };
+J.dropCastFile = async id => { try { const db = await IDB.open(); await new Promise(res => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete('cast:' + id); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} };
 J.forgetSong = async () => {
   try { const db = await IDB.open(); await new Promise(res => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete('song'); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {}
 };

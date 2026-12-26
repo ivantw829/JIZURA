@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.resolve(__dirname, '..');
-const files = fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js') && f !== '12_ui.js').sort();
+const files = fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js') && !f.startsWith('12')).sort();
 const context = vm.createContext({
   window: {}, document: { createElement: () => ({ getContext: () => ({ measureText: () => ({ width: 100 }) }) }) },
   console, Intl, URL, Map, Set, TextEncoder, TextDecoder, performance: { now: () => 0 }

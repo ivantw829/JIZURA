@@ -29,7 +29,7 @@ function loadEngine() {
     location: { href: 'http://localhost/', search: '' }, navigator: { userAgent: 'node', language: 'ja' },
     setTimeout, clearTimeout, setInterval, clearInterval,
   });
-  for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(n => n.endsWith('.js') && n !== '12_ui.js').sort()) {
+  for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(n => n.endsWith('.js') && !n.startsWith('12')).sort()) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'), ctx, { filename: f });
   }
   return ctx.J;

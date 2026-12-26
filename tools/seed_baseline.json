@@ -1,5 +1,5 @@
 {
-  "plans": 1215,
+  "plans": 1350,
   "styles": {
     "noir": {
       "hash": "62050ad486cc30dd",
@@ -299,6 +299,66 @@
         "center": "81628af5517e",
         "portrait-x2": "7cb8024ca236",
         "lrc-x2": "e5f272a7f597"
+      }
+    },
+    "starblue": {
+      "hash": "c62d6342a35d4a69",
+      "modes": {
+        "core": "e7d81366bf61",
+        "core-nowa": "ef41bd365385",
+        "extra": "67bc2e0da938",
+        "extra-nowa": "c86988e72130",
+        "x2": "54a3679a7f7d",
+        "x2-only": "0be91c16e309",
+        "horror": "bc72ec8f0e6a",
+        "horror-x2": "5163658c754e",
+        "notypo": "071bc85fbcbf",
+        "nokinetic": "36dd7b2203b6",
+        "unify": "109ca51b98ad",
+        "typeset": "29e88bfdc176",
+        "center": "e08be347fd3a",
+        "portrait-x2": "edc187562a75",
+        "lrc-x2": "9b9f4a61204e"
+      }
+    },
+    "starviolet": {
+      "hash": "c62d6342a35d4a69",
+      "modes": {
+        "core": "e7d81366bf61",
+        "core-nowa": "ef41bd365385",
+        "extra": "67bc2e0da938",
+        "extra-nowa": "c86988e72130",
+        "x2": "54a3679a7f7d",
+        "x2-only": "0be91c16e309",
+        "horror": "bc72ec8f0e6a",
+        "horror-x2": "5163658c754e",
+        "notypo": "071bc85fbcbf",
+        "nokinetic": "36dd7b2203b6",
+        "unify": "109ca51b98ad",
+        "typeset": "29e88bfdc176",
+        "center": "e08be347fd3a",
+        "portrait-x2": "edc187562a75",
+        "lrc-x2": "9b9f4a61204e"
+      }
+    },
+    "starwhite": {
+      "hash": "c62d6342a35d4a69",
+      "modes": {
+        "core": "e7d81366bf61",
+        "core-nowa": "ef41bd365385",
+        "extra": "67bc2e0da938",
+        "extra-nowa": "c86988e72130",
+        "x2": "54a3679a7f7d",
+        "x2-only": "0be91c16e309",
+        "horror": "bc72ec8f0e6a",
+        "horror-x2": "5163658c754e",
+        "notypo": "071bc85fbcbf",
+        "nokinetic": "36dd7b2203b6",
+        "unify": "109ca51b98ad",
+        "typeset": "29e88bfdc176",
+        "center": "e08be347fd3a",
+        "portrait-x2": "edc187562a75",
+        "lrc-x2": "9b9f4a61204e"
       }
     },
     "sakura": {

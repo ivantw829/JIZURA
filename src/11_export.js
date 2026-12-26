@@ -392,6 +392,9 @@ J.AE_MAP = {
 J.planForAE = (plan, project, range) => {
   const clean = JSON.parse(JSON.stringify(plan, (k, v) => (k === 'energy' || k === 'buffer' || k === 'peaks' ? undefined : v)));
   clean.version = 2;
+  // 人物素材 are not part of the AE data (add the pictures in AE); the lyrics keep the areas laid out around them
+  if (clean.castZones) clean.centerFree = true;
+  delete clean.cast; delete clean.castZones;
   clean.width = J.outputSize(project)[0]; clean.height = J.outputSize(project)[1];
   clean.extra = project.extra === true; clean.wa = project.wa !== false;
   if (J.setOn) for (const s of J.SET_ORDER) clean[s] = J.setOn(project, s);

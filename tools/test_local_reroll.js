@@ -22,7 +22,7 @@ function loadEngine(overridePlannerSrc) {
     setTimeout, clearTimeout, setInterval, clearInterval,
   });
   const root = path.join(__dirname, '..');
-  for (const f of fs.readdirSync(path.join(root, 'src')).filter(n => n.endsWith('.js') && n !== '12_ui.js').sort()) {
+  for (const f of fs.readdirSync(path.join(root, 'src')).filter(n => n.endsWith('.js') && !n.startsWith('12')).sort()) {
     const src = (f === '08_planner.js' && overridePlannerSrc) ? overridePlannerSrc : fs.readFileSync(path.join(root, 'src', f), 'utf8');
     vm.runInContext(src, ctx, { filename: f });
   }

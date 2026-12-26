@@ -11,6 +11,7 @@ window.X = {
   fire: (el, t) => el.dispatchEvent(new Event(t, { bubbles: true })),
   key: (code, o = {}) => (o.on || document.body).dispatchEvent(new KeyboardEvent('keydown', Object.assign({ code, key: code, bubbles: true, cancelable: true }, o))),
   async lyrics(t) { const el = X.$('lyrics'); el.focus(); el.value = t; X.fire(el, 'input'); await X.wait(420); el.blur(); },
+  async pic() { const c = document.createElement('canvas'); c.width = 600; c.height = 800; const x = c.getContext('2d'); x.fillStyle = '#ff0000'; x.fillRect(200, 300, 200, 400); const b = await new Promise(r => c.toBlob(r)); await J.castAddFiles([new File([b], 'red.png', { type: 'image/png' })]); await X.wait(80); },
   tone(sec) { const c = new OfflineAudioContext(1, sec * 8000, 8000); return c.createBuffer(1, sec * 8000, 8000); },
   song(sec) { X.S.audio = { name: 't', duration: sec, sampleRate: 8000, buffer: X.tone(sec), bpm: 120, beats: [], energy: new Float32Array(9), energyRate: 10, peaks: new Float32Array(1600) }; J.uiApi.replan(); },
 };
@@ -58,6 +59,17 @@ CASES = [
  ('project file: another kind of JSON is refused', """async () => { const S = X.S, L0 = S.project.lyrics; const dt = new DataTransfer(); dt.items.add(new File(['{"cuts":[],"generator":"JIZURA","version":2}'], 'a_ae.json'));
     X.$('fileProject').files = dt.files; X.fire(X.$('fileProject'), 'change'); await X.wait(300); return S.project.lyrics === L0; }"""),
  ('keys: arrows on a slider do not move the playhead', """async () => { const S = X.S; J.uiApi.seek(2); X.key('ArrowRight', { on: X.$('vol') }); return S.t === 2; }"""),
+ ('cast: a picture is trimmed, staged, avoided by the lyric and drawn in the frame', """async () => { const S = X.S; await X.pic(); const P = S.project, id = P.cast.items.find(i => !i.demo).id, a = J.castArt(id), sh = S.plan.cast.shots[0], c = S.plan.cuts.find(c => c.line === 0);
+    const px = no => { const v = document.createElement('canvas'); v.width = 480; v.height = 270; const x = v.getContext('2d'); new J.Renderer().frame(x, S.plan, c.start + c.dur * 0.6, { scale: 0.25, noCast: no, noPost: true }); const d = x.getImageData(0, 0, 480, 270).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) n++; return n; };
+    return P.cast.on && a.w < 230 && a.h < 430 && !!c.zone && c.zone.w <= S.plan.W && px(false) > 2000 && px(true) < 50; }"""),
+ ('cast: dragging in the preview moves this line only, and Previous takes it back', """async () => { const S = X.S; await X.pic(); J.uiApi.seek(S.plan.cast.shots[0].start + 0.8); await X.wait(80); const v = X.$('view'), r = v.getBoundingClientRect(), s = S.plan.cast.shots[0], p = J.castPose(s, J.castArt(s.who), S.plan.W, S.plan.H, false);
+    v.setPointerCapture = () => {}; const cx = r.left + p.x / S.plan.W * r.width, cy = r.top + (p.y + p.h * 0.4) / S.plan.H * r.height, ev = (n, x, y) => v.dispatchEvent(new PointerEvent(n, { clientX: x, clientY: y, pointerId: 1, button: 0, bubbles: true }));
+    ev('pointerdown', cx, cy); ev('pointermove', cx + r.width * 0.1, cy); ev('pointerup', cx + r.width * 0.1, cy); const o = S.project.overrides, a = Math.abs(o[0].cast.dx - 0.1) < 0.02 && !(o[1] && o[1].cast); X.$('btnPrev').click(); await X.wait(60); return a && !(S.project.overrides[0] && S.project.overrides[0].cast); }"""),
+ ('cast: a saved project brings its pictures back; bad data is ignored', """async () => { const S = X.S; await X.pic(); const p = await J.castEmbed(S.project), id = p.cast.items.find(i => !i.demo).id, ok = /^data:image\\/webp;base64,/.test(p.castData[id]); await J.castForget(S.project); const gone = !J.castArt(id) && !(await J.loadCastFile(id));
+    const open = async o => { const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(o)], 'a.json')); X.$('fileProject').files = dt.files; X.fire(X.$('fileProject'), 'change'); await X.wait(500); };
+    await open(p); const back = !!J.castArt(id) && !S.project.castData; await open(Object.assign({}, p, { cast: { on: true, items: [{ id: '<img>' }, { id: 'ok1', name: '<b>x</b>' }], ghost: 9 }, castData: { ok1: 'https://example.com/a.png' } }));
+    return ok && gone && back && S.project.cast.items.length === 1 && S.project.cast.ghost === 1 && !document.querySelector('#castGrid b'); }"""),
+ ('whole phrases: the switch keeps letter-by-letter and springy motions out', """async () => { const S = X.S; for (let k = 1; k < 30; k++) { const p = Object.assign(J.defaultProject(), { whole: true, seed: k * 77, extra: true, extra2: true }); for (const c of J.plan(p, null).cuts) if (!J.wholeOk('enter', c.enter) && c.layout !== 'title' && c.layout !== 'interlude') return false; } return !J.wholeOk('enter', 'assemble') && !J.wholeOk('enter', 'pop') && !J.wholeOk('enter', 'type') && J.wholeOk('enter', 'stFromLeft'); }"""),
 ]
 async def main():
     bad = 0

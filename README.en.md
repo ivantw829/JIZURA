@@ -1,5 +1,7 @@
 # JIZURA — Lyric Motion Video Maker
 
+> **This is a fork** of [852wa/JIZURA](https://github.com/852wa/JIZURA) by hakoniwa (MIT License). It adds pictures staged with the lyrics (Cast), the Starry part set, whole-phrase motion and a new interface. See v0.15.0 in the [CHANGELOG](CHANGELOG.md); a guide in Traditional Chinese is in [README.zh-hant.md](README.zh-hant.md).
+
 Turn lyrics into animated lyric videos in your browser. JIZURA combines layouts, entrances, holds, exits, decorations, text treatments, backgrounds, camera moves, effects and transitions. Change the seed or press **Create a variation** to explore another arrangement.
 
 **[Open the English app](https://852wa.github.io/JIZURA/en/)** · [Bahasa Indonesia](https://852wa.github.io/JIZURA/id/) · [Tiếng Việt](https://852wa.github.io/JIZURA/vi/) · [Vietnamese guide](README.vi.md) · [日本語版](https://852wa.github.io/JIZURA/) · [繁體中文](https://852wa.github.io/JIZURA/zh-hant/) · [简体中文](https://852wa.github.io/JIZURA/zh-hans/) · [한국어](https://852wa.github.io/JIZURA/ko/) · [Korean guide](README.ko.md) · [Japanese guide](README.md)
@@ -8,7 +10,7 @@ The Japanese, English, Indonesian, Vietnamese, Traditional Chinese, Simplified C
 
 **Project policy:** JIZURA runs entirely from a static page on GitHub Pages, and lyrics and songs never leave the browser. Features that need to **send to or load from outside servers or services** (anything GitHub Pages alone cannot run), and features that **integrate AI**, are generally not implemented. See [Project policy](#project-policy).
 
-**Version: v0.14.2** (see [CHANGELOG.md](CHANGELOG.md))
+**Version: v0.15.0** (see [CHANGELOG.md](CHANGELOG.md))
 
 ## Project policy
 

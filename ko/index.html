@@ -5,41 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>JIZURA — 가사 모션 영상 메이커</title>
 <meta name="description" content="브라우저에서 가사를 움직이는 가사 영상으로 만들고 MP4로 내보내세요.">
-<link rel="canonical" href="https://852wa.github.io/JIZURA/ko/">
-<link rel="alternate" hreflang="ja" href="https://852wa.github.io/JIZURA/">
-<link rel="alternate" hreflang="en" href="https://852wa.github.io/JIZURA/en/">
-<link rel="alternate" hreflang="zh-Hant" href="https://852wa.github.io/JIZURA/zh-hant/">
-<link rel="alternate" hreflang="zh-Hans" href="https://852wa.github.io/JIZURA/zh-hans/">
-<link rel="alternate" hreflang="ko" href="https://852wa.github.io/JIZURA/ko/">
-<link rel="alternate" hreflang="id-ID" href="https://852wa.github.io/JIZURA/id/">
-<link rel="alternate" hreflang="vi" href="https://852wa.github.io/JIZURA/vi/">
+<link rel="canonical" href="https://ivantw829.github.io/JIZURA/ko/">
+<link rel="alternate" hreflang="ja" href="https://ivantw829.github.io/JIZURA/">
+<link rel="alternate" hreflang="en" href="https://ivantw829.github.io/JIZURA/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://ivantw829.github.io/JIZURA/zh-hant/">
+<link rel="alternate" hreflang="zh-Hans" href="https://ivantw829.github.io/JIZURA/zh-hans/">
+<link rel="alternate" hreflang="ko" href="https://ivantw829.github.io/JIZURA/ko/">
+<link rel="alternate" hreflang="id-ID" href="https://ivantw829.github.io/JIZURA/id/">
+<link rel="alternate" hreflang="vi" href="https://ivantw829.github.io/JIZURA/vi/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="JIZURA — 가사 모션 영상 메이커">
 <meta property="og:description" content="브라우저에서 가사를 움직이는 가사 영상으로 만들고 MP4로 내보내세요.">
-<meta property="og:url" content="https://852wa.github.io/JIZURA/ko/">
+<meta property="og:url" content="https://ivantw829.github.io/JIZURA/ko/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 :root {
   color-scheme: dark;
-  --ink: #0c0c0e;
-  --panel: #131316;
-  --raised: #1b1b20;
-  --raised2: #232329;
-  --line: #2a2a31;
-  --line2: #383840;
-  --text: #ece7e1;
-  --muted: #8e8a94;
-  --faint: #5d5a63;
-  --amber: #f5a50c;
-  --cyan: #16f4d4;
+  --ink: #07070f;
+  --panel: #0d0d1a;
+  --raised: #151628;
+  --raised2: #1f2140;
+  --line: #23254a;
+  --line2: #363a6c;
+  --text: #f1f1ff;
+  --muted: #9a9dc4;
+  --faint: #6d70a0;
+  --amber: #9aa4ff;
+  --cyan: #c39bff;
   --rose: #ff6f9c;
   --danger: #ff5a6a;
   --ui: "IBM Plex Sans JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
   --brand: "Zen Old Mincho", "Noto Serif JP", "Yu Mincho", serif;
-  --r: 4px;
+  --r: 7px;
 }
 html, body { height: 100%; }
 [hidden] { display: none !important; }
@@ -54,7 +54,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- top bar ---------- */
 .bar { display: flex; align-items: center; gap: 16px; padding-block: 10px; padding-inline: 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
 .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.brand .mark { font: 900 26px/1 var(--brand); letter-spacing: 0.02em; color: var(--text); text-shadow: -2px -1px 0 rgba(22,244,212,0.85), 2px 1px 0 rgba(245,165,12,0.9); }
+.brand .mark { font: 900 26px/1 var(--brand); letter-spacing: 0.02em; color: var(--text); text-shadow: -2px -1px 0 rgba(195,155,255,0.85), 2px 1px 0 rgba(154,164,255,0.9); }
 .brand .word { font: 600 12px/1 var(--mono); letter-spacing: 0.34em; color: var(--text); }
 .brand .tag { font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: 0.08em; }
 .brand .ver { font: 400 10px/1 var(--mono); color: var(--muted); opacity: 0.8; margin-left: 6px; letter-spacing: 0.04em; }
@@ -85,14 +85,14 @@ input[type=number] { font-family: var(--mono); }
 textarea { width: 100%; resize: vertical; line-height: 1.7; }
 select { padding-right: 4px; }
 button { background: var(--raised); border: 1px solid var(--line2); border-radius: var(--r); padding: 6px 12px; cursor: pointer; white-space: nowrap; }
-button:hover { background: var(--raised2); border-color: #4a4a54; }
+button:hover { background: var(--raised2); border-color: #565ba0; }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.small { padding: 3px 8px; font-size: 12px; }
 button.ghost { background: transparent; border-color: var(--line); }
-button.primary { background: var(--amber); color: #120c00; border-color: var(--amber); font-weight: 700; }
-button.primary:hover { background: #ffb52a; }
+button.primary { background: var(--amber); color: #0a0a1e; border-color: var(--amber); font-weight: 700; }
+button.primary:hover { background: #b7beff; }
 button.accent { border-color: var(--amber); color: var(--amber); background: transparent; }
-button.accent:hover { background: rgba(245,165,12,0.1); }
+button.accent:hover { background: rgba(154,164,255,0.1); }
 button[aria-pressed=true] { border-color: var(--cyan); color: var(--cyan); }
 button.icon { padding: 4px 6px; line-height: 0; }
 button.icon svg { width: 15px; height: 15px; }
@@ -122,11 +122,11 @@ h3 { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); margin-top: 1
 .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
 .field input, .field select { width: 100%; }
-.tapbox { border: 1px solid var(--amber); border-radius: var(--r); padding: 10px; display: grid; gap: 8px; background: rgba(245,165,12,0.06); }
+.tapbox { border: 1px solid var(--amber); border-radius: var(--r); padding: 10px; display: grid; gap: 8px; background: rgba(154,164,255,0.06); }
 .tapbox .next { font-size: 15px; }
-button.tap { font: 700 18px/1 var(--mono); letter-spacing: 0.2em; padding: 16px; background: var(--amber); color: #120c00; border-color: var(--amber); }
+button.tap { font: 700 18px/1 var(--mono); letter-spacing: 0.2em; padding: 16px; background: var(--amber); color: #0a0a1e; border-color: var(--amber); }
 /* タップ同期中は行一覧の自動スクロールで押せなくなるので、左カラムの先頭に貼り付けて固定する */
-.col-left > #tapPanel { position: sticky; top: 0; z-index: 20; margin: 10px 12px; background-color: var(--panel); background-image: linear-gradient(rgba(245,165,12,0.10), rgba(245,165,12,0.10)); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
+.col-left > #tapPanel { position: sticky; top: 0; z-index: 20; margin: 10px 12px; background-color: var(--panel); background-image: linear-gradient(rgba(154,164,255,0.10), rgba(154,164,255,0.10)); box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
 .tapbox.compact .hint { display: none; }
 .tapbox .tap-opts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .tapbox .tap-opts label { display: inline-flex; gap: 6px; align-items: center; }
@@ -165,9 +165,9 @@ button.tap { font: 700 18px/1 var(--mono); letter-spacing: 0.2em; padding: 16px;
 .field-wide { grid-column: span 2; }
 .lang-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); }
 .lang-row select { width: auto; }
-.key-badge { position: absolute; right: 10px; top: 10px; background: rgba(12,12,14,0.78); border: 1px solid var(--line2); color: #fff; padding: 3px 8px; border-radius: var(--r); font-size: 11px; pointer-events: none; letter-spacing: .04em; }
+.key-badge { position: absolute; right: 10px; top: 10px; background: rgba(7,7,15,0.78); border: 1px solid var(--line2); color: #fff; padding: 3px 8px; border-radius: var(--r); font-size: 11px; pointer-events: none; letter-spacing: .04em; }
 .key-badge i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(255,255,255,.5); }
-.overlay-msg { position: absolute; left: 12px; bottom: 12px; background: rgba(12,12,14,0.85); border: 1px solid var(--line2); padding: 6px 10px; border-radius: var(--r); font-size: 12px; }
+.overlay-msg { position: absolute; left: 12px; bottom: 12px; background: rgba(7,7,15,0.85); border: 1px solid var(--line2); padding: 6px 10px; border-radius: var(--r); font-size: 12px; }
 .transport { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .transport .vol { display: inline-flex; align-items: center; gap: 4px; }
 .transport .vol input[type=range] { flex: 0 0 80px; width: 80px; }
@@ -188,7 +188,7 @@ button.play { width: 40px; height: 34px; padding: 0; font-size: 14px; }
 .ln.is-inter .txt { color: var(--muted); font-style: italic; }
 .ln .txt-edit { width: 100%; padding: 3px 6px; font-size: 13px; }
 .ln .tools .icon[aria-pressed=true] { color: var(--amber); }
-#timeline { width: 100%; height: 76px; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; touch-action: none; }
+#timeline { width: 100%; height: 100px; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; touch-action: none; }
 .cutinfo { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 26px; flex: none; }
 .cutinfo .cut-roll { margin-left: 2px; }
 .chip { font-size: 11px; padding: 2px 8px; border-radius: 2px; border: 1px solid var(--line2); color: var(--text); background: var(--raised); }
@@ -207,21 +207,21 @@ button.chip[aria-pressed=true] { border-color: var(--cyan); color: var(--cyan); 
 .cut-pick-f input[type="text"] { flex: 1 1 160px; min-width: 120px; padding: 4px 8px; font-size: 12px; }
 .cut-pick-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .cut-pick-tags button { padding: 2px 7px; font-size: 11px; border-radius: 999px; }
-.cut-pick-tags button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(245, 165, 12, 0.14); }
+.cut-pick-tags button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: rgba(154, 164, 255, 0.14); }
 .cut-pick .tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; padding: 0; min-height: 96px; }
 .cut-pick .tcard { cursor: pointer; width: 100%; text-align: left; }
 .cut-pick .tcard.is-on { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
-.cut-pick .tcard canvas { width: 100%; aspect-ratio: 16 / 9; display: block; background: #0c0c0e; }
+.cut-pick .tcard canvas { width: 100%; aspect-ratio: 16 / 9; display: block; background: #07070f; }
 .chip { font-size: 11px; padding: 2px 8px; border-radius: 2px; border: 1px solid var(--line2); color: var(--text); background: var(--raised); }
 .chip b { font-weight: 500; color: var(--muted); margin-right: 5px; }
-.chip.l { border-color: rgba(245,165,12,0.6); }
-.chip.e { border-color: rgba(22,244,212,0.55); }
+.chip.l { border-color: rgba(154,164,255,0.6); }
+.chip.e { border-color: rgba(195,155,255,0.55); }
 .chip.x { border-color: rgba(255,111,156,0.6); }
 .chip.h { border-color: #55525c; }
 .hint { font-size: 12px; color: var(--muted); }
 
 /* ---------- right panel ---------- */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
 .tabs button { border: 0; border-radius: 0; background: transparent; padding: 11px 4px; color: var(--muted); border-bottom: 2px solid transparent; }
 .tabs button[aria-selected=true] { color: var(--text); border-bottom-color: var(--amber); }
 .tabpane { padding: 14px 16px 24px; }
@@ -239,7 +239,7 @@ button.chip[aria-pressed=true] { border-color: var(--cyan); color: var(--cyan); 
 .tgroup .checks.tech-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; padding: 0 10px 10px; }
 .tcard { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--panel); cursor: pointer; }
 .tcard:hover { border-color: var(--line2); }
-.tcard canvas { width: 100%; aspect-ratio: 16 / 9; display: block; background: #0c0c0e; }
+.tcard canvas { width: 100%; aspect-ratio: 16 / 9; display: block; background: #07070f; }
 .tcard .tcard-name { display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 0 6px 6px; min-width: 0; }
 .tcard .tcard-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tcard.set-off { opacity: 0.5; }
@@ -305,7 +305,7 @@ button.omakase:disabled { box-shadow: none; }
 .now-row .k { color: var(--muted); font-size: 11px; }
 .now-row .v { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now-row b { font-weight: 700; }
-.tagl { font: 500 10px var(--mono); color: var(--cyan); border: 1px solid rgba(22,244,212,0.5); padding: 0 5px; border-radius: 2px; }
+.tagl { font: 500 10px var(--mono); color: var(--cyan); border: 1px solid rgba(195,155,255,0.5); padding: 0 5px; border-radius: 2px; }
 .easy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .easy-grid button { padding: 10px 8px; }
 .easy .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -316,7 +316,7 @@ button.omakase:disabled { box-shadow: none; }
 .toast {
   position: absolute; top: 12px; left: 50%; transform: translate(-50%, -6px); opacity: 0;
   display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px);
-  background: rgba(12,12,14,0.9); border: 1px solid var(--line2); border-left: 2px solid var(--amber);
+  background: rgba(7,7,15,0.9); border: 1px solid var(--line2); border-left: 2px solid var(--amber);
   padding: 7px 12px; border-radius: var(--r); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
   transition: opacity .2s ease, transform .2s ease;
 }
@@ -485,7 +485,7 @@ button.small.primary { padding: 4px 12px; }
 /* files dragged over the window */
 .drop-hint { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(8,8,10,0.72); pointer-events: none; }
 .drop-hint[hidden] { display: none; }
-.drop-hint > div { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; padding: 26px 34px; margin: 16px; border: 2px dashed var(--cyan); border-radius: 12px; background: rgba(12,12,14,0.9); }
+.drop-hint > div { display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; padding: 26px 34px; margin: 16px; border: 2px dashed var(--cyan); border-radius: 12px; background: rgba(7,7,15,0.9); }
 .drop-hint strong { font-size: 18px; }
 .drop-hint span { font-size: 12px; opacity: 0.8; }
 .sec-btns { flex-wrap: wrap; justify-content: flex-end; }
@@ -493,6 +493,63 @@ button.small.primary { padding: 4px 12px; }
 
 /* section headings never break in the middle of a word when their buttons need the width */
 .sec-h h2 { white-space: nowrap; flex: none; }
+
+/* ---------- the starry skin ---------- */
+/* the long star: brand mark and the big button */
+:root { --star: polygon(50% 0, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0 50%, 46% 46%); }
+.bar { background: linear-gradient(90deg, #11122a, var(--panel) 42%); }
+.brand { position: relative; padding-left: 30px; }
+.brand::before { content: ''; position: absolute; left: 0; top: 50%; width: 22px; height: 32px; transform: translateY(-50%); background: linear-gradient(160deg, #b07cff, #8c99ff); clip-path: var(--star); }
+.brand .mark { text-shadow: none; letter-spacing: 0.06em; }
+h2, h3 { letter-spacing: 0.06em; }
+button, input, select, textarea, label.file { transition: background-color .15s, border-color .15s; }
+.viewport { border-radius: 10px; }
+.tabs button { font-size: 12.5px; }
+.tabs button[aria-selected=true] { color: #fff; }
+button.omakase { overflow: hidden; background: linear-gradient(110deg, #8c99ff, #b07cff); color: #0a0a1e; box-shadow: none; font-size: 21px; }
+button.omakase:hover { background: linear-gradient(110deg, #a4aeff, #c398ff); box-shadow: 0 6px 24px rgba(140,130,255,0.35); }
+button.omakase:active { box-shadow: none; }
+button.omakase::after { content: ''; position: absolute; right: 14px; top: 50%; width: 46px; height: 66px; transform: translateY(-50%); background: rgba(255,255,255,0.5); clip-path: var(--star); pointer-events: none; }
+.set-badge.set-star { border-color: #8c99ff; color: #c5cbff; }
+
+/* ---------- cast (人物素材) ---------- */
+.cast-panel h3 { margin: 18px 0 8px; }
+.cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 4px 0 10px; }
+.cast-grid:empty { display: none; }
+.cast-grid figure { position: relative; margin: 0; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; background: linear-gradient(160deg, #1f2146, #0f1022); }
+.cast-grid canvas { display: block; width: 100%; aspect-ratio: 1; }
+.cast-grid figcaption { font-size: 11px; padding: 3px 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.cast-grid button { position: absolute; top: 3px; right: 3px; padding: 1px 6px; background: rgba(7,7,15,0.75); }
+.cast-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 7px; font-size: 12px; }
+.cast-row > span { color: var(--muted); overflow-wrap: anywhere; line-height: 1.25; }
+.cast-row input[type=range] { width: 100%; accent-color: var(--amber); }
+.seg { display: flex; border: 1px solid var(--line2); border-radius: var(--r); overflow: hidden; }
+.seg button { flex: 1 1 0; min-width: 0; border: 0; border-radius: 0; background: transparent; padding: 5px 4px; font-size: 12px; color: var(--muted); white-space: normal; line-height: 1.2; }
+.seg button + button { border-left: 1px solid var(--line2); }
+.seg button[aria-pressed=true] { background: var(--amber); color: #0a0a1e; font-weight: 600; }
+.cast-flags { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; margin: 4px 0 10px; }
+.cast-flags input { accent-color: var(--amber); }
+.cast-warn { color: #ffb9d6; }
+#view { touch-action: pan-y; }
+
+/* one-row header and a full-width scrubber */
+@media (min-width: 1181px) {
+  .bar { flex-wrap: nowrap; gap: 12px; }
+  .bar .brand .tag { display: none; }
+  .bar .proj { flex: 1 1 160px; }
+  .bar .acts { flex-wrap: nowrap; gap: 6px; }
+  .bar .acts > *, .bar .modes button { padding-inline: 9px; font-size: 12px; }
+  .bar .lang-switch select { max-width: 92px; }
+  .transport { row-gap: 6px; }
+  .transport #scrub { order: -1; flex: 1 0 100%; margin: 0; }
+  .transport .hist-btns { margin-left: auto; }
+}
+@media (min-width: 1181px) and (max-width: 1500px) { .bar .site-link { display: none; } }
+.more-sets { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 8px; }
+.more-sets summary { cursor: pointer; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.easy-sec.cast-easy { order: 0; }
+/* simple mode has its own big button: no second one in the transport */
+@media (min-width: 1181px) { #app.is-easy .transport #btnOmakase, #app.is-easy .transport .themeSel { display: none; } .transport { gap: 8px; } .transport .vol input[type=range] { flex-basis: 56px; width: 56px; } }
 
 </style>
 </head>
@@ -508,7 +565,7 @@ button.small.primary { padding: 4px 12px; }
 </div>
 <div id="app">
   <header class="bar">
-    <div class="brand"><span class="mark" aria-hidden="true">字面</span><span class="word">JIZURA</span><span class="tag">lyric motion engine</span><span class="ver">v0.14.2</span></div>
+    <div class="brand"><span class="mark" aria-hidden="true">字面</span><span class="word">JIZURA</span><span class="tag">lyric motion engine</span><span class="ver">v0.15.0</span></div>
     <div class="proj">
       <input id="songTitle" type="text" placeholder="곡 제목 (타이틀 카드와 HUD에 표시)" aria-label="곡 제목">
       <input id="songArtist" type="text" placeholder="아티스트" aria-label="아티스트">
@@ -3570,6 +3627,8 @@ J.defaultProject = () => ({
   unify: false,                   // 統一感: part palettes, repeats shown the same way, キメ, モーフ, 太さ
   typeset: false,                 // 文字整列: kana tracking, small particles / big first character, Latin sizing, 0.2 s lead, restraint
   centerDir: 'tb',                // 中央を空ける on tall frames: 'tb' = top / bottom, 'lr' = left / right
+  cast: null,                     // 人物素材: pictures staged with the lyrics (J.castDefault, src/08c_cast.js); null = none
+  whole: false,                   // 整句一起動: random picks only use motions that move a phrase in one piece, without overshoot
   centerFree: false,              // 中央を空ける: lay the cuts out in side bands (left / right or top / bottom) around a character
   seed: 20260922,
   aspect: '16:9', res: 1080, fps: 24,
@@ -3877,15 +3936,22 @@ J.plan = (project, audio) => {
   // ones — alternating line by line; the centre keeps only the full-frame background and screen effects
   const zones = project.centerFree ? J.sideZones(W, H, project.centerDir) : null;
   // the lyric of every cut is split in two: the first half in band 0 (left / top), the second in band 1 (right / bottom)
-  const zoneOf = () => (zones ? Object.assign({}, zones[0]) : null);
+  // 人物素材: one staged picture per line; its lyric is laid out in the area the picture leaves free
+  const castShots = J.castPlan ? J.castPlan(project, parsed.lines, W, H) : null;
+  const castZones = !!(castShots && project.cast.reserve !== false);
+  const zoneOf = li => (zones ? Object.assign({}, zones[0]) : castZones && castShots[li] && castShots[li].zone ? Object.assign({}, castShots[li].zone) : null);
+  if (castZones) { if (en.bg) en.bg.bigChar = false; for (const k of J.LAYOUT_ORDER) if (J.LAYOUTS[k].busy || k === 'huge') en.layout[k] = false; }
+  // a low, wide area (under a centred picture) has no room for vertical type
+  const enWide = castZones ? Object.assign({}, en, { layout: Object.fromEntries(Object.entries(en.layout).map(([k, v]) => [k, v && !/^(vcols|columnsBig|stColumns|stCorner|stack|circle|ring|staircase|corners)$|vert|column|tategaki/i.test(k)])) }) : en;
+  if (project.whole && J.wholeOk) for (const g of ['enter', 'exit', 'hold', 'cam']) for (const k of J.order(g)) if (en[g][k] && !J.wholeOk(g, k)) en[g][k] = false;
   if (zones && en.bg) en.bg.bigChar = false;               // the one background that draws the lyric itself (big, centred)
   const plan = {
-    version: 1, generator: 'JIZURA', appVersion: '0.14.2', title, artist, W, H, fps: project.fps || 24,
+    version: 1, generator: 'JIZURA', appVersion: '0.15.0', title, artist, W, H, fps: project.fps || 24,
     duration: tm.duration, styleKey: project.style, style: st, fx, seed: project.seed,
     lines: [], cuts: [], events: [], beats: audio && audio.beats ? audio.beats.slice() : [],
     hud: fx.hud === 'on' ? true : fx.hud === 'off' ? false : !!st.hud,
     keyBg: J.keyMode ? J.keyMode(project) : null,   // 'green' | 'black' | null — 合成用の背景
-    centerFree: !!zones, zones,
+    centerFree: !!zones, zones, castZones,
     typeset: !!project.typeset, unify: !!project.unify,
     fadeOut: { video: Math.max(0, +((project.fadeOut && project.fadeOut.video) || 0)), audio: Math.max(0, +((project.fadeOut && project.fadeOut.audio) || 0)) },
     lang: J.resolveLang ? J.resolveLang(project) : 'ja',   // 歌詞の言語 (auto → detected)
@@ -4008,7 +4074,7 @@ J.plan = (project, audio) => {
     let nC = Math.round(D / L);
     const maxC = chunks.length + (chunks.length >= 2 && D > 2.0 ? 1 : 0);
     nC = J.clamp(nC, 1, Math.max(1, maxC));
-    const ovAny = Object.keys(ov).some(k2 => !['lock', 'lockedSeed', 'lockedCuts', 'keptCuts', 'seed', 'reroll', 'cutTech', 'cutLayouts', 'cutQuiet', 'cutTime'].includes(k2));
+    const ovAny = Object.keys(ov).some(k2 => !['lock', 'lockedSeed', 'lockedCuts', 'keptCuts', 'seed', 'reroll', 'cutTech', 'cutLayouts', 'cutQuiet', 'cutTime', 'cast'].includes(k2));
     const kime = !!(U && U.kime.has(li) && !ov.cuts);
     if (ov.single || kime) nC = 1;
     if (zones) nC = Math.max(1, Math.min(nC, Math.floor(chunks.length / 2)));   // 中央を空ける: each cut is split in two, so keep ≥ 2 words per cut
@@ -4064,7 +4130,7 @@ J.plan = (project, audio) => {
         const Z = zoneOf(li), LW = Z ? Z.w : W, LH = Z ? Z.h : H;       // the frame this cut is laid out in
         const UU = U && !ovAny && !isLocalReroll ? U : null;            // per-line settings & local reroll win over 統一感
         const tech = cutTechOf(ov, k);                                  // このカットだけの指定
-        let layout = ov.layout && J.LAYOUTS[ov.layout] ? ov.layout : pickLayout(rng, st, en, nn, dur, history, emph, u.recap, LH > LW);
+        let layout = ov.layout && J.LAYOUTS[ov.layout] ? ov.layout : pickLayout(rng, st, castZones && Z && LW > LH * 2.4 ? enWide : en, nn, dur, history, emph, u.recap, LH > LW);
         if (UU) layout = UU.layout(li, layout, { nn, dur, emph, kime, rng, portrait: LH > LW, recap: u.recap });
         let enter = ov.enter && J.ENTER[ov.enter] ? ov.enter : pickEnter(rng, st, en, layout, dur, history, emph, nn);
         let exit = ov.exit && J.EXIT[ov.exit] ? ov.exit : pickExit(rng, st, en, layout, dur, k === units.length - 1, history);
@@ -4300,10 +4366,15 @@ J.plan = (project, audio) => {
   plan.cuts.sort((a, b) => a.start - b.start);
   plan.cuts.forEach((c, i) => {
     c.index = i;
-    if (!zones || c.zone) return;
+    if (!zones || c.zone) return;   // (人物素材: a cut without a picture keeps the whole frame)
     if (c.layout === 'interlude') { c.params = Object.assign({}, c.params, { showTitle: false }); return; }   // no lyric: the whole frame
     c.zone = zoneOf(c.line);
   });
+  if (castShots) {
+    const shots = plan.lines.filter(l => castShots[l.index]).map((l, i) => Object.assign({}, castShots[l.index], { i, start: l.start, end: l.visEnd != null ? Math.max(l.visEnd, Math.min(l.end, l.visEnd + 0.35)) : l.end }));
+    const C = project.cast; plan.cast = { shots, look: { tone: C.tone || 'none', ghost: C.ghost ?? 0.5, halo: C.halo ?? 0.5, push: C.push ?? 0.5, alpha: C.alpha ?? 1 } };
+  }
+  if (project.whole) plan.events = plan.events.filter(e => e.type !== 'shake');
   plan.events.sort((a, b) => a.t - b.t);
   plan.energy = audio && audio.energy ? audio.energy : null;
   plan.energyRate = audio && audio.energyRate ? audio.energyRate : 0;
@@ -4822,6 +4893,8 @@ J.THEMES = {
   wa:      { name: '和風', moods: ['calm', 'emotional', 'editorial'], wa: true },
   horror:  { name: 'ホラー', moods: ['horror'], set: 'horror' },
   pop:     { name: 'ポップ', moods: ['pop'] },
+  // only: groups that draw from the theme's own parts alone, so the piece keeps one look and one way of moving
+  star:    { name: '星夜', moods: ['graphic', 'emotional', 'calm'], set: 'star', whole: true, only: ['layout', 'enter', 'exit', 'hold', 'bg', 'cam', 'trans', 'treat', 'fx', 'decor'], fx: { glitch: [0.05, 0.25], chroma: [0.1, 0.35], decor: [0.35, 0.6], texture: [0.3, 0.5], bgSwitch: [0.15, 0.35] }, koma: [0], fonts: false, also: { layout: ['center', 'vcols', 'columnsBig', 'mixed'] } },
   ballad:  { name: 'バラード', moods: ['calm', 'emotional'], koma: [0, 0, 12] },
 };
 J.THEME_ORDER = Object.keys(J.THEMES);
@@ -4830,6 +4903,7 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
   const T = themeId && J.THEMES[themeId] ? J.THEMES[themeId] : null;
   const switches = {};
   if (T && T.set) switches[T.set] = true;
+  if (T && T.whole) switches.whole = true;
   if (T && T.wa) { switches.wa = true; switches.extra = true; }     // most 和風 parts belong to 追加分
   if (T) project = Object.assign({}, project, switches);
   const themePart = d => !!(T && d && ((T.set && d.set === T.set) || (T.wa && d.wa)));
@@ -4847,12 +4921,12 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
   const okStyle = k => J.STYLES[k] && (!J.randomOk || J.randomOk(project, 'style', k)) && moodSetOk(J.STYLES[k]);
   const moodStyles = [...new Set([...(M.styles || []), ...J.STYLE_ORDER.filter(k => (J.STYLES[k].moods || []).includes(mood))])].filter(okStyle);
   let pool = (moodStyles.length && rnd() < 0.72 ? moodStyles : J.STYLE_ORDER.filter(okStyle)).filter(k => k !== project.style);
-  if (T) { const ts = J.STYLE_ORDER.filter(k => okStyle(k) && themePart(J.STYLES[k]) && k !== project.style); if (ts.length && rnd() < 0.8) pool = ts; }
+  if (T) { const ts = J.STYLE_ORDER.filter(k => okStyle(k) && themePart(J.STYLES[k]) && k !== project.style); if (ts.length && (T.only || rnd() < 0.8)) pool = ts; }
   if (!pool.length) pool = J.STYLE_ORDER.filter(k => k !== project.style && okStyle(k));
   if (!pool.length) pool = J.STYLE_ORDER.filter(k => k !== project.style);
   const style = pick(pool);
   const fx = Object.assign({}, project.fx);
-  for (const k of Object.keys(M.fx)) fx[k] = range(M.fx[k]);
+  for (const k of Object.keys(M.fx)) fx[k] = range(T && T.fx && T.fx[k] ? T.fx[k] : M.fx[k]);
   fx.koma = pick(T && T.koma ? T.koma : { horror: [12, 8, 0], glitch: [12, 12, 8], pop: [12, 12, 8, 0], calm: [0, 0, 12], editorial: [0, 12], emotional: [12, 0], graphic: [12, 12, 0] }[mood] || [12, 8, 0]);
   fx.onTwos = fx.koma > 0; fx.flash = rnd() < 0.65; fx.hud = pick(['auto', 'auto', 'on', 'off']);
   // technique subset per group: everything tagged with the mood (plus the mood's hand-picked core items),
@@ -4868,9 +4942,10 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
     // entries of a set tied to another mood are switched off explicitly (a missing key would count as enabled)
     for (const k of J.order(g)) if (!moodSetOk(J.registry(g)[k])) on[k] = false;
     for (const k of order) on[k] = prefer ? (prefer.has(k) || rnd() < (M.sprinkle || 0.22)) : rnd() < 0.8;
+    if (T && T.only && T.only.includes(g)) for (const k of order) on[k] = themePart(J.registry(g)[k]) || !!(T.also && T.also[g] && T.also[g].includes(k));
     const offs = order.filter(k => !on[k]);
     let n = order.length - offs.length;
-    while (n < Math.min(MIN[g] || 3, order.length) && offs.length) { const k = offs.splice(Math.floor(rnd() * offs.length), 1)[0]; on[k] = true; n++; }
+    while (n < (T && T.only && T.only.includes(g) ? 0 : Math.min(MIN[g] || 3, order.length)) && offs.length) { const k = offs.splice(Math.floor(rnd() * offs.length), 1)[0]; on[k] = true; n++; }
     enabled[g] = on;
   }
   enabled.enter.cut = true; enabled.exit.cut = true;
@@ -4880,22 +4955,228 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
   for (const k of (M.noHold || [])) if (enabled.hold[k] !== undefined) enabled.hold[k] = false;
   enabled.hold.still = true;
   // fonts: sometimes swap the headline / mincho faces for another catalogue face
-  const fonts = {};
+  const fonts = {}, swap = !T || T.fonts !== false;
   const faces = Object.entries(J.FONTS).filter(([k, f]) => !f.user && !['mono', 'pixel'].includes(f.kind) && (!J.randomOk || J.randomOk(project, 'font', k)));
-  if (rnd() < 0.4) fonts.display = pick(faces.filter(([k, f]) => f.weight >= 700 || f.kind === 'display' || f.kind === 'round'))[0];
-  if (rnd() < 0.3) fonts.serif = pick(faces.filter(([k, f]) => f.kind === 'mincho' || f.kind === 'brush'))[0];
+  if (swap && rnd() < 0.4) fonts.display = pick(faces.filter(([k, f]) => f.weight >= 700 || f.kind === 'display' || f.kind === 'round'))[0];
+  if (swap && rnd() < 0.3) fonts.serif = pick(faces.filter(([k, f]) => f.kind === 'mincho' || f.kind === 'brush'))[0];
   if (mood === 'chaos' && rnd() < 0.2) fonts.display = 'dot';
   // colours: style palette most of the time, a fresh accent / ghost pair otherwise
   const colors = Object.assign({}, project.colors, { enabled: false, accentOn: false });
-  if (rnd() < 0.38) {
+  if (swap && rnd() < 0.38) {
     const bg = J.STYLES[style].schemes[0].bg;
     Object.assign(colors, J.randomPalette(bg, rnd), { accentOn: true });
     delete colors.mode;
   }
   // keep locked lines, drop other per-line picks
   const overrides = {};
-  for (const [i, o] of Object.entries(project.overrides || {})) if (o.lock) overrides[i] = o; else if (o.cutTime) overrides[i] = { cutTime: o.cutTime };   // cut times are timing, not the look
+  for (const [i, o] of Object.entries(project.overrides || {})) if (o.lock) overrides[i] = o; else if (o.cutTime || o.cast) overrides[i] = Object.assign({}, o.cutTime ? { cutTime: o.cutTime } : null, o.cast ? { cast: o.cast } : null);   // cut times are timing, not the look
   return Object.assign({ mood, style, fx, enabled, fonts, colors, overrides, seed: Math.floor(rnd() * 1e9) }, switches);
+};
+})();
+
+/* ============================================================
+   JIZURA — cast (人物素材): cut-out pictures staged behind or in
+   front of the lyrics, in the preview AND in every export.
+
+   project.cast = { on, reserve, items: [{ id, name, demo? }], mix, size, tone, ghost, halo, push, alpha }
+   project.overrides[line].cast = { off?, who?, two?, side?, size?, flip?, front?, dx?, dy?, k? }   (per line)
+
+   J.castPlan() turns that into one "shot" per lyric line (deterministic from the seed); the planner lays the
+   lyric out in shot.zone so words and faces do not collide; J.drawCast() paints the shots.
+   The pictures live in this browser only (IndexedDB) and in project files the user saves.
+   ============================================================ */
+(() => {
+'use strict';
+const SIZES = ['full', 'bust', 'close'], SIDES = ['L', 'C', 'R'], TONES = ['none', 'night', 'mono'];
+const ID = /^[a-z0-9]{1,24}$/;
+J.CAST_SIZES = SIZES; J.CAST_SIDES = SIDES; J.CAST_TONES = TONES; J.CAST_MAX = 12;
+
+J.castDefault = () => ({ on: false, reserve: true, items: [], mix: 'turn', size: 'auto', tone: 'none', ghost: 0.5, halo: 0.5, push: 0.5, alpha: 1 });
+/* project files are untrusted: keep only known keys with plain values */
+J.castClean = c => {
+  const d = J.castDefault(); if (!c || typeof c !== 'object') return d;
+  const num = (v, x) => (v != null && Number.isFinite(+v) ? J.clamp(+v) : x);
+  d.on = c.on === true; d.reserve = c.reserve !== false;
+  d.mix = ['turn', 'duo'].includes(c.mix) ? c.mix : d.mix;
+  d.size = SIZES.includes(c.size) ? c.size : 'auto'; d.tone = TONES.includes(c.tone) ? c.tone : 'none';
+  for (const k of ['ghost', 'halo', 'push', 'alpha']) d[k] = num(c[k], d[k]);
+  const seen = new Set();
+  d.items = (Array.isArray(c.items) ? c.items : []).filter(i => i && typeof i.id === 'string' && ID.test(i.id) && !seen.has(i.id) && seen.add(i.id)).slice(0, J.CAST_MAX)
+    .map(i => Object.assign({ id: i.id, name: String(i.name || i.id).slice(0, 60) }, i.demo ? { demo: i.demo === 2 ? 2 : 1 } : null));
+  return d;
+};
+J.castLineClean = o => {
+  if (!o || typeof o !== 'object') return null; const r = {}, n = (k, a, b) => { if (o[k] != null && Number.isFinite(+o[k])) r[k] = J.clamp(+o[k], a, b); };
+  if (o.off === true) r.off = true; if (typeof o.front === 'boolean') r.front = o.front; if (typeof o.flip === 'boolean') r.flip = o.flip;
+  if (typeof o.who === 'string' && ID.test(o.who)) r.who = o.who; if (typeof o.two === 'string' && (o.two === '-' || ID.test(o.two))) r.two = o.two;
+  if (SIDES.includes(o.side)) r.side = o.side; if (SIZES.includes(o.size)) r.size = o.size;
+  n('dx', -1, 1); n('dy', -1, 1); n('k', 0.3, 3);
+  return Object.keys(r).length ? r : null;
+};
+
+/* ---------------- pictures ---------------- */
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const ART = new Map();                     // id → { cv, w, h, tones: Map }
+J.castArt = id => ART.get(id) || null;
+J.castDrop = id => ART.delete(id);
+/* register a picture: trimmed to its visible part, at most 2000 px on the long side */
+J.castPut = (id, src) => {
+  const w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height; if (!(w0 > 0 && h0 > 0)) return null;
+  const k = Math.min(1, 2000 / Math.max(w0, h0)), c = mk(w0 * k, h0 * k), x = c.getContext('2d'); x.drawImage(src, 0, 0, c.width, c.height);
+  const q = Math.min(1, 256 / Math.max(c.width, c.height)), s = mk(c.width * q, c.height * q), y = s.getContext('2d', { willReadFrequently: true }); y.drawImage(c, 0, 0, s.width, s.height);
+  let a = s.width, b = s.height, e = -1, f = -1; const d = y.getImageData(0, 0, s.width, s.height).data;
+  for (let j = 0; j < s.height; j++) for (let i = 0; i < s.width; i++) if (d[(j * s.width + i) * 4 + 3] > 12) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > f) f = j; }
+  if (e < 0) return null;
+  const X = Math.max(0, Math.floor((a - 1) / q)), Y = Math.max(0, Math.floor((b - 1) / q)), R = Math.min(c.width, Math.ceil((e + 2) / q)), B = Math.min(c.height, Math.ceil((f + 2) / q));
+  const o = mk(R - X, B - Y); o.getContext('2d').drawImage(c, -X, -Y);
+  const art = { cv: o, w: o.width, h: o.height, opaque: a <= 1 && b <= 1 && e >= s.width - 2 && f >= s.height - 2 && d[3] > 250 && d[d.length - 1] > 250, tones: new Map() };
+  ART.set(id, art); return art;
+};
+/* a neutral stand-in figure, so the staging can be tried before any picture is loaded */
+J.castDemo = kind => {
+  const c = mk(900, 1300), x = c.getContext('2d'), v = kind === 2;
+  const g = x.createLinearGradient(0, 0, 900, 900); g.addColorStop(0, v ? '#7a63d8' : '#4d6be0'); g.addColorStop(0.55, v ? '#33266e' : '#1f2c78'); g.addColorStop(1, '#0d1030');
+  x.fillStyle = g;
+  x.beginPath(); x.moveTo(70, 1300); x.bezierCurveTo(80, 960, 210, 860, 370, 820); x.lineTo(370, 700); x.lineTo(540, 700); x.lineTo(540, 820); x.bezierCurveTo(700, 860, 820, 960, 835, 1300); x.closePath(); x.fill();
+  x.beginPath(); x.ellipse(452, 460, 205, 268, 0, 0, J.TAU); x.fill();
+  x.beginPath();
+  if (v) { x.moveTo(214, 700); x.bezierCurveTo(120, 240, 330, 120, 470, 128); x.bezierCurveTo(680, 130, 770, 330, 690, 720); x.lineTo(620, 650); x.bezierCurveTo(660, 470, 600, 330, 440, 330); x.bezierCurveTo(300, 380, 270, 520, 290, 690); }
+  else { x.moveTo(236, 520); x.lineTo(190, 330); x.lineTo(262, 350); x.lineTo(268, 190); x.lineTo(372, 236); x.lineTo(450, 110); x.lineTo(530, 214); x.lineTo(660, 180); x.lineTo(648, 312); x.lineTo(736, 380); x.lineTo(668, 540); x.lineTo(620, 380); x.lineTo(500, 330); x.lineTo(330, 390); }
+  x.closePath(); x.fill();
+  x.globalCompositeOperation = 'source-atop'; const r = x.createLinearGradient(540, 0, 860, 0); r.addColorStop(0, 'rgba(210,215,255,0)'); r.addColorStop(1, 'rgba(225,228,255,0.85)'); x.fillStyle = r; x.fillRect(0, 0, 900, 1300);
+  return c;
+};
+/* tinted copies (flat ghost, night, mono), made once */
+function toned(art, tone, col) {
+  if (tone === 'none') return art.cv;
+  const key = tone + (col || ''); let c = art.tones.get(key); if (c) return c;
+  c = mk(art.w, art.h); const x = c.getContext('2d'); x.drawImage(art.cv, 0, 0);
+  if (tone === 'flat') { x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); }
+  else {
+    if (tone === 'mono') { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, c.width, c.height); }
+    if (tone === 'night') { x.globalCompositeOperation = 'multiply'; x.fillStyle = '#b9b6ff'; x.fillRect(0, 0, c.width, c.height); const g = x.createLinearGradient(0, c.height * 0.45, 0, c.height); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(46,44,96,1)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(art.cv, 0, 0);
+  }
+  if (art.tones.size > 8) art.tones.delete(art.tones.keys().next().value);
+  art.tones.set(key, c); return c;
+}
+
+/* ---------------- staging ---------------- */
+J.castActive = p => !!(p && p.cast && p.cast.on && p.cast.items && p.cast.items.length && !p.centerFree);
+/* the text area that goes with a figure at `side` */
+J.castZone = (W, H, side, size, alt) => {
+  if (H > W * 1.1) return size === 'full' ? { x: 0, y: 0, w: W, h: Math.round(H * 0.3), side: 'top' } : { x: 0, y: Math.round(H * 0.68), w: W, h: H - Math.round(H * 0.68), side: 'bottom' };
+  if (side === 'C') return size === 'full' ? (alt ? { x: 0, y: 0, w: Math.round(W * 0.36), h: H, side: 'left' } : { x: W - Math.round(W * 0.36), y: 0, w: Math.round(W * 0.36), h: H, side: 'right' }) : { x: 0, y: Math.round(H * 0.62), w: W, h: H - Math.round(H * 0.62), side: 'bottom' };
+  const w = Math.round(W * (size === 'full' ? 0.6 : 0.5));
+  return side === 'L' ? { x: W - w, y: 0, w, h: H, side: 'right' } : { x: 0, y: 0, w, h: H, side: 'left' };
+};
+/* one shot per lyric line. Uses its own random stream, so it never shifts the rest of the arrangement */
+J.castPlan = (project, lines, W, H) => {
+  if (!J.castActive(project)) return null;
+  const C = project.cast, ids = C.items.map(i => i.id), rng = J.rng(J.h(project.seed | 0, 4177)), tall = H > W * 1.1, out = {};
+  let side = rng.chance(0.5) ? 'L' : 'R', prev = '', who = rng.int(0, ids.length - 1), n = 0;
+  lines.forEach((ln, li) => {
+    // draw first, override after: changing one line leaves the others alone
+    const r1 = rng(), r2 = rng(), r3 = rng(), r4 = rng(), newPart = li === 0 || ln.gapBefore;
+    if (ln.interlude) return;
+    if (newPart && li) who = (who + 1) % ids.length; else if (C.mix === 'turn' && n % 2 === 0 && n) who = (who + 1) % ids.length;
+    side = side === 'L' ? 'R' : 'L'; if (n % 5 === 3 && r1 < 0.7) side = 'C';
+    let size = C.size !== 'auto' ? C.size : ln.impact ? 'close' : r2 < 0.24 ? 'full' : r2 < 0.8 ? 'bust' : 'close';
+    if (C.size === 'auto' && side + size === prev) size = size === 'bust' ? 'full' : 'bust';
+    prev = side + size; n++;
+    const o = J.castLineClean(project.overrides && project.overrides[li] && project.overrides[li].cast) || {};
+    if (side === 'C') side = r4 < 0.5 ? 'L' : 'R', prev = 'C' + size;   // the next line goes on from a side
+    if (o.off) return;
+    const S = { line: li, side: o.side || prev[0], size: o.size || size, who: ids.includes(o.who) ? o.who : ids[who], two: null, front: !!o.front, flip: !!o.flip, dx: o.dx || 0, dy: o.dy || 0, k: o.k || 1, alt: r3 < 0.5, seed: J.h(li, 91, project.seed | 0) };
+    if (ids.length > 1 && (o.two ? o.two !== '-' : C.mix === 'duo' && r3 < 0.45)) { S.two = ids.includes(o.two) ? o.two : ids[(ids.indexOf(S.who) + 1) % ids.length]; if (S.two === S.who) S.two = null; }
+    if (S.two) { S.side = 'C'; if (S.size === 'full') S.size = 'bust'; }
+    S.zone = C.reserve ? J.castZone(W, H, S.side, S.size, S.alt) : null;
+    if (tall && S.side !== 'C' && !o.side) S.side = 'C';
+    out[li] = S;
+  });
+  return out;
+};
+/* where a picture of w × h stands: centre x, top y, scale */
+J.castPose = (S, art, W, H, second) => {
+  const tall = H > W * 1.1, ar = art.w / art.h;
+  let hh = (S.size === 'full' ? 0.95 : S.size === 'bust' ? 1.3 : 1.95) * H, maxW = W * (tall ? (S.size === 'close' ? 1.5 : 1.02) : S.size === 'full' ? 0.42 : S.size === 'bust' ? 0.62 : 0.86);
+  if (tall) hh *= S.size === 'full' ? 0.72 : 0.62;
+  if (hh * ar > maxW) hh = maxW / ar;
+  if (hh < H * 0.62 && !tall) hh = Math.min(H * 0.62, W * 0.9 / ar);
+  hh *= S.k;
+  const cx = W * (S.two ? (second ? 0.68 : 0.32) : S.side === 'L' ? 0.25 : S.side === 'R' ? 0.75 : 0.5);
+  // tall pictures keep the head in frame; short ones (busts) stand on the lower edge
+  let top = hh > H * 0.95 ? H * (S.size === 'close' ? 0.0 : 0.045) : H - hh;
+  if (tall) top = S.zone && S.zone.side === 'bottom' ? Math.max(H * 0.02, H * 0.72 - hh) : Math.max(H * 0.3, H - hh);
+  return { x: cx + S.dx * W, y: top + S.dy * H, w: hh * ar, h: hh };
+};
+J.castShotAt = (plan, t) => { const L = plan.cast && plan.cast.shots; if (!L) return null; for (let i = L.length - 1; i >= 0; i--) if (t >= L[i].start) return t < L[i].end ? L[i] : null; return null; };
+const same = (a, b) => a && b && a.who === b.who && a.two === b.two && a.side === b.side && a.size === b.size && Math.abs(a.end - b.start) < 0.06;
+
+J.drawCast = (ctx, plan, t, o) => {
+  const C = plan.cast; if (!C || !C.shots.length) return;
+  const S = J.castShotAt(plan, t); if (!S || (o.depth === 'front') !== S.front) return;
+  const W = plan.W, H = plan.H, sc = o.sc, lt = t - S.start, dur = Math.max(0.2, S.end - S.start), dark = J.lum(sc.bg) < 0.5, P = C.look;
+  const prev = C.shots[S.i - 1], next = C.shots[S.i + 1], joined = next && Math.abs(next.start - S.end) < 0.06;
+  // one settled move: a short slide that decelerates, then an even push for the rest of the line
+  const inn = same(prev, S) ? 1 : 1 - Math.exp(-15 * lt), a = (same(prev, S) ? 1 : J.clamp(lt / 0.12)) * (joined ? 1 : J.clamp((S.end - t) / 0.22)) * P.alpha;
+  const z = 1 + 0.07 * P.push * J.clamp(lt / dur);
+  const one = (id, second) => {
+    const art = ART.get(id); if (!art) return;
+    const p = J.castPose(S, art, W, H, second), from = (second || (!S.two && S.side === 'R')) ? 1 : S.side === 'C' && !S.two ? 0 : -1, dx = from * W * 0.05 * (1 - inn), flip = S.flip !== (second === true);
+    const put = (img, ox, al, k = 1) => {
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x + dx + ox, p.y + p.h * 0.36); ctx.scale(z * k * (flip ? -1 : 1), z * k); ctx.drawImage(img, -p.w / 2, -p.h * 0.36, p.w, p.h); ctx.restore();
+    };
+    if (P.halo > 0.02 && !art.opaque) {
+      const R = Math.min(p.w, H) * 0.95, gx = p.x + dx, gy = p.y + p.h * 0.3, g = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
+      g.addColorStop(0, J.rgba(second ? sc.accent2 : sc.accent, (dark ? 0.42 : 0.26) * P.halo)); g.addColorStop(1, J.rgba(sc.accent, 0));
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
+    if (P.ghost > 0.02 && !art.opaque && !S.two) put(toned(art, 'flat', S.seed & 1 ? sc.accent : sc.accent2), (S.side === 'L' ? 1 : -1) * p.w * (0.16 + 0.03 * lt / dur) , a * P.ghost * (dark ? 0.42 : 0.3));
+    put(toned(art, P.tone), 0, a);
+  };
+  ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.imageSmoothingQuality = 'high';
+  if (S.two) one(S.two, true);
+  one(S.who, false);
+  // text on the lower band sits on the figure: ease the picture down behind it
+  if (S.zone && S.zone.side === 'bottom' && !S.front && !o.transparent) { const v = H > W * 1.1, y = S.zone.y - H * 0.12, g = ctx.createLinearGradient(0, y, 0, v ? H * 0.72 : S.zone.y + S.zone.h * 0.45); g.addColorStop(0, J.rgba(sc.bg, 0)); g.addColorStop(1, J.rgba(sc.bg, (v ? 1 : 0.9) * a)); ctx.fillStyle = g; ctx.fillRect(0, y, W, H - y); }
+  ctx.restore();
+};
+
+/* ---------------- 整句一起動: which motions keep a phrase in one piece and never overshoot ----------------
+   Found by running each recipe on a dummy item: per-glyph / per-piece functions, slices and any crossing of the rest pose rule it out. */
+const WHOLE = new Map(), MASKS = new Set(['wipe', 'shutter', 'iris', 'diagWipe', 'clockWipe', 'irisClose', 'diagWipeOut', 'brushReveal']);   // masks that open or close as one shape
+J.wholeOk = (g, k) => {
+  if (g === 'cam') return !((J.CAMERA[k] || {}).strong);
+  if (g !== 'enter' && g !== 'exit' && g !== 'hold') return true;
+  const id = g + k; if (WHOLE.has(id)) return WHOLE.get(id);
+  const D = (J.registry(g) || {})[k]; let ok = !!D && !D.pieces;
+  if (k === 'cut' || k === 'still') ok = true;
+  else if (ok) {
+    const tr = [];
+    try {
+      for (let i = 1; i < 20 && ok; i++) {
+        const it = { text: '言葉の形', font: 'gothic_black', size: 100, x: 500, y: 500, sx: 1, sy: 1, rot: 0, skew: 0, alpha: 1, seed: 7, delay: 0, mi: 0, charFns: [], pieceFns: [], track: 0, align: 'center', _m: { w: 400, h: 100, lay: { glyphs: [] } } };
+        const sc = { bg: '#000000', fg: '#ffffff', sub: '#999999', accent: '#ff0000', accent2: '#0000ff', ink: '#ffffff', dim: '#222222', ghostA: '#ff0000', ghostB: '#0000ff' };
+        const nop = () => {}, env = { ctx: {}, W: 1000, H: 1000, sc, st: { fonts: { display: ['gothic_black'], serif: ['mincho'], body: ['gothic_med'], mono: ['mono'] } }, fx: { motion: 1, glitch: 0.5 }, fps: 60, lt: g === 'hold' ? i * 0.17 : i / 20 * 0.4, ltb: i / 20 * 0.4, step: i, pass: 'main', scale: 1, pIn: i / 20, pOut: g === 'exit' ? i / 20 : 0, allowFilter: true, beat: null, energy: null,
+          cut: { text: it.text, lineText: it.text, seed: 5, dur: 2, inDur: 0.4, outDur: 0.4, start: 0, end: 2, words: [it.text], index: 1, line: 1 }, draw: nop, rect: nop, line: nop, circle: nop, arc: nop, rrect: nop, poly: nop, blob: nop, polyPartial: nop };
+        D.apply(env, it, g === 'hold' ? 1 : i / 20, { dur: 2, inDur: 0.4, outDur: 0.4 });
+        if (it.charFns.length || it.pieceFns.length || it.bands || it.vbands || it.echo || it.text !== '言葉の形') ok = false;
+        if ((it.clipFn || it.pre || it.post) && !MASKS.has(k) && !/^st[A-Z]/.test(k)) ok = false;
+        tr.push([it.x - 500, it.y - 500, (it.sx || 1) * it.size / 100 - 1, (it.sy || 1) * it.size / 100 - 1, it.rot || 0, it.skew || 0]);
+      }
+    } catch (e) { ok = false; }
+    if (ok) for (let c = 0; c < 6 && ok; c++) {
+      const v = tr.map(a => a[c]), eps = c < 2 ? 2 : c > 3 ? 0.6 : 0.01, max = Math.max(...v.map(Math.abs));
+      if (v.some(x => x > eps) && v.some(x => x < -eps)) ok = false;                    // swings past its place
+      if (c > 3 && max > 12) ok = false;                                                 // spins
+      if (g === 'hold' && max > (c < 2 ? 14 : c > 3 ? 1.5 : 0.05)) ok = false;           // too lively for a rest
+      let turn = 0; for (let i = 2; i < v.length; i++) if ((v[i] - v[i - 1]) * (v[i - 1] - v[i - 2]) < -1e-6 && Math.abs(v[i] - v[i - 1]) > eps * 0.4) turn++;
+      if (g !== 'hold' && turn) ok = false;                                              // goes back and forth
+    }
+  }
+  if (/hop|bounce|shake|jitter|glitch|flick|blink|strobe|wobble|jelly|elastic|pop|type|scramble/i.test(k)) ok = false;
+  WHOLE.set(id, ok); return ok;
 };
 })();
 
@@ -5020,6 +5301,9 @@ class Renderer {
       ctx.restore();
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
     }
+    // 人物素材 behind the lyrics (not on the key backgrounds, which are white-on-black for compositing)
+    const castOn = plan.cast && J.drawCast && !key && !opt.glyphLog && !opt.noCast;
+    if (castOn && layer !== 'front') J.drawCast(ctx, plan, t, { depth: 'back', sc, transparent: !!opt.transparent });
     const shx = J.rs(step, 71) * shake * 16 * u, shy = J.rs(step, 72) * shake * 11 * u;
     // ---------- content passes ----------
     const passes = [
@@ -5059,7 +5343,7 @@ class Renderer {
       const csc = st.schemes[cut.scheme % st.schemes.length] || st.schemes[0];
       const lt = tp - cut.start;
       const X = LX || ctx;
-      const Z = plan.centerFree && cut.zone ? cut.zone : null;
+      const Z = (plan.centerFree || plan.castZones) && cut.zone ? cut.zone : null;
       const env = this.makeEnv(X, plan, cut, csc, {
         pass: P.pass, passColor: P.pass === 'A' ? csc.ghostA : P.pass === 'B' ? csc.ghostB : null,
         t: tp, lt, ltb: lt + P.lag, step: Math.floor(tp / clock + 1e-6), scale, allowFilter, energy, beat: beatInfo, layer, zone: Z,
@@ -5094,6 +5378,7 @@ class Renderer {
       const k = J.clamp(mlt / MC.morph.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       this.drawMorph(ctx, L, e, allowFilter);
     }
+    if (castOn && layer !== 'back') J.drawCast(ctx, plan, t, { depth: 'front', sc, transparent: !!opt.transparent });
     // ---------- cut-to-cut transition: composite the previous cut's resting frame with this one ----------
     if (!opt.noTrans && mainCut && mainCut.trans && J.TRANS[mainCut.trans] && mainCut.index > 0) {
       const lt = tq - mainCut.start, dur = mainCut.transDur || 0.35;
@@ -5702,6 +5987,10 @@ J.saveFontData = async (key, data) => {
 J.loadFontData = async (key) => {
   try { const db = await IDB.open(); const rec = await new Promise((res, rej) => { const tx = db.transaction('files', 'readonly'); const q = tx.objectStore('files').get('font:' + key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); return rec && rec.data ? rec.data : null; } catch (e) { return null; }
 };
+/* pictures of the cast (人物素材): same store, one record per picture */
+J.saveCastFile = async (id, blob) => { try { const db = await IDB.open(), data = await blob.arrayBuffer(); await new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put({ type: blob.type, data }, 'cast:' + id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { return false; } };
+J.loadCastFile = async id => { try { const db = await IDB.open(), rec = await new Promise((res, rej) => { const q = db.transaction('files', 'readonly').objectStore('files').get('cast:' + id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); return rec && rec.data ? new Blob([rec.data], { type: rec.type || 'image/png' }) : null; } catch (e) { return null; } };
+J.dropCastFile = async id => { try { const db = await IDB.open(); await new Promise(res => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete('cast:' + id); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} };
 J.forgetSong = async () => {
   try { const db = await IDB.open(); await new Promise(res => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete('song'); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {}
 };
@@ -6109,6 +6398,9 @@ J.AE_MAP = {
 J.planForAE = (plan, project, range) => {
   const clean = JSON.parse(JSON.stringify(plan, (k, v) => (k === 'energy' || k === 'buffer' || k === 'peaks' ? undefined : v)));
   clean.version = 2;
+  // 人物素材 are not part of the AE data (add the pictures in AE); the lyrics keep the areas laid out around them
+  if (clean.castZones) clean.centerFree = true;
+  delete clean.cast; delete clean.castZones;
   clean.width = J.outputSize(project)[0]; clean.height = J.outputSize(project)[1];
   clean.extra = project.extra === true; clean.wa = project.wa !== false;
   if (J.setOn) for (const s of J.SET_ORDER) clean[s] = J.setOn(project, s);
@@ -32959,6 +33251,168 @@ fxReg('splitSlide', { name: '上下スライド', tags: ['graphic', 'pop', 'glit
   } });
 })();
 
+/* JIZURA pack: star — 星夜: long four-pointed stars, heavy mincho, phrases that move in one piece and settle without overshoot */
+(() => {
+'use strict';
+const E = J.E, P = 'star', clamp = J.clamp;
+/* part names per edition (the shared label scripts only know the upstream parts) */
+const LG = typeof document !== 'undefined' && document.documentElement ? document.documentElement.lang || 'ja' : 'ja';
+const N = (ja, en, hant, hans) => { const n = /^zh-Hant/i.test(LG) ? hant : /^zh/i.test(LG) ? hans || hant : /^ja/i.test(LG) ? ja : en; return { name: n, en: n }; };
+const reg = (g, k, nm, def) => J.register(g, k, Object.assign(N(...nm), { set: P }, def), P);
+const ALL = ['graphic', 'emotional', 'calm', 'editorial', 'pop'];
+const glide = u => 1 - Math.exp(-7 * u) * (1 - u);            // fast, then settles; exactly 1 at u = 1
+
+/* ---------------- the star ---------------- */
+/* arms: a (x), b (y); c = how full the waist is; k = lean of the vertical arm */
+function starPath(ctx, x, y, a, b, c = 0.07, k = 0, ccw = false) {
+  const m = Math.min(a, b) * c, V = [[k * b, -b], [a, 0], [-k * b, b], [-a, 0]], Q = [[m, -m], [m, m], [-m, m], [-m, -m]];
+  ctx.moveTo(x + V[0][0], y + V[0][1]);
+  if (!ccw) for (let i = 0; i < 4; i++) { const v = V[(i + 1) % 4]; ctx.quadraticCurveTo(x + Q[i][0], y + Q[i][1], x + v[0], y + v[1]); }
+  else for (let i = 3; i >= 0; i--) { const v = V[i]; ctx.quadraticCurveTo(x + Q[i][0], y + Q[i][1], x + v[0], y + v[1]); }
+  ctx.closePath();
+}
+function star(env, x, y, a, b, col, al = 1, c, k) { if (env.pass !== 'main' || al <= 0.003) return; const X = env.ctx; X.save(); X.globalAlpha *= al; X.fillStyle = col; X.beginPath(); starPath(X, x, y, a, b, c, k); X.fill(); X.restore(); }
+J.starPath = starPath;
+const show = (env, d = 0.25) => clamp(env.lt / d) * (1 - E.inCubic(env.pOut));
+
+/* ---------------- backgrounds ---------------- */
+const bgIn = env => clamp((env.lt + 0.0001) / 0.12);
+reg('bg', 'stCorner', ['片星', 'Corner Star', '側邊長星', '侧边长星'], { tags: ALL, w: 1.4, subtle: true,
+  plan: rng => ({ r: rng.chance(0.5), lo: rng.chance(0.3), c: rng.chance(0.5), k: rng.range(-0.12, 0.12) }),
+  draw(env, q) { const { W, H, sc } = env, u = Math.min(W, H); star(env, W * (q.r ? 0.86 : 0.14), H * (q.lo ? 0.78 : 0.24), u * 1.0, u * 1.25, J.mix(sc.bg, q.c ? sc.accent : sc.accent2, 0.62), bgIn(env), 0.2, q.k); } });
+reg('bg', 'stPair', ['二つ星', 'Twin Stars', '雙長星', '双长星'], { tags: ALL, w: 1.2, subtle: true,
+  plan: rng => ({ f: rng.chance(0.5), k: rng.range(0.05, 0.16) }),
+  draw(env, q) { const { W, H, sc } = env, u = Math.min(W, H), s = q.f ? -1 : 1, a = bgIn(env);
+    star(env, W * (0.5 - s * 0.36), H * 0.22, u * 0.95, u * 1.15, J.mix(sc.bg, sc.accent2, 0.52), a, 0.17, -s * q.k); star(env, W * (0.5 + s * 0.36), H * 0.8, u * 0.95, u * 1.15, J.mix(sc.bg, sc.accent, 0.52), a, 0.17, -s * q.k); } });
+reg('bg', 'stSheet', ['星図', 'Star Sheet', '星芒構圖', '星芒构图'], { tags: ['graphic', 'pop', 'emotional'], w: 0.9,
+  plan: rng => ({ f: rng.chance(0.5), g: rng.chance(0.5), k: rng.range(0.08, 0.18) }),
+  draw(env, q) { const { W, H, sc } = env, u = Math.min(W, H), s = q.f ? -1 : 1, t = q.g ? -1 : 1, a = bgIn(env), X = v => W * (0.5 + s * v), Y = v => H * (0.5 + t * v);
+    star(env, X(-0.35), Y(-0.28), u * 0.98, u * 1.1, J.mix(sc.bg, sc.accent2, 0.42), a, 0.17, -s * t * q.k); star(env, X(0.35), Y(0.24), u * 0.98, u * 1.1, J.mix(sc.bg, sc.accent, 0.42), a, 0.17, -s * t * q.k);
+    star(env, X(0), Y(0), u * 0.72, u * 0.86, J.mix(sc.bg, sc.accent, 0.3), a, 0.12); const d = J.mix(sc.bg, '#000000', 0.55); star(env, X(-0.22), Y(-0.16), u * 0.3, u * 0.42, d, a * 0.9, 0.05); star(env, X(0.23), Y(0.17), u * 0.3, u * 0.42, d, a * 0.9, 0.05); } });
+reg('bg', 'stDust', ['星屑', 'Star Dust', '星塵', '星尘'], { tags: ['calm', 'emotional', 'editorial'], w: 1, subtle: true,
+  plan: rng => ({ s: rng.int(1, 9999), x: rng.range(0.25, 0.75), y: rng.range(0.25, 0.7) }),
+  draw(env, q) { const { W, H, sc, ctx } = env, R = Math.hypot(W, H) * 0.42, g = ctx.createRadialGradient(W * q.x, H * q.y, 0, W * q.x, H * q.y, R); g.addColorStop(0, J.rgba(sc.accent, 0.2)); g.addColorStop(1, J.rgba(sc.accent, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 34; i++) { const z = 0.3 + 0.7 * J.r(q.s, i, 1), x = ((J.r(q.s, i, 2) + env.t * 0.004 * z) % 1) * W, y = J.r(q.s, i, 3) * H, r = Math.min(W, H) * (0.002 + 0.0035 * z); if (i % 7 === 0) star(env, x, y, r * 5, r * 6.5, sc.fg, 0.5 * z, 0.1); else env.circle(x, y, r, sc.sub, null, 1, 0.4 * z, false); } } });
+reg('bg', 'stHairline', ['計測線', 'Hairlines', '細線刻度', '细线刻度'], { tags: ['editorial', 'graphic', 'calm'], w: 0.8, subtle: true,
+  plan: rng => ({ y: rng.range(0.3, 0.7), x: rng.chance(0.5) ? 0.08 : 0.92 }),
+  draw(env, q) { const { W, H, sc } = env, u = Math.min(W, H), a = bgIn(env) * 0.5; env.line([[0, H * q.y], [W, H * q.y]], sc.sub, 1.2, a * 0.6, false); env.line([[W * q.x, 0], [W * q.x, H]], sc.sub, 1.2, a * 0.6, false);
+    for (let i = 0; i < 25; i++) { const y = H * (0.14 + 0.03 * i), L = u * (i % 5 ? 0.008 : 0.018); env.line([[W * q.x, y], [W * q.x + (q.x < 0.5 ? L : -L), y]], sc.sub, 1.2, a, false); } star(env, W * q.x, H * q.y, u * 0.05, u * 0.07, sc.accent, a * 1.6, 0.08); } });
+
+/* ---------------- layouts: one axis, one big / one small, room to breathe ---------------- */
+const faces = st => ({ big: J.fontsOf(st, ['display'])[0], small: J.fontsOf(st, ['serif'])[0] });
+const words = cut => (cut.words && cut.words.length ? cut.words : [cut.text]).map(w => String(w).trim()).filter(Boolean);
+/* the phrase in two: [small lead, big key] with the heavier half big */
+const halves = cut => { const w = words(cut), sep = /[A-Za-z]/.test(cut.text) ? ' ' : ''; if (w.length < 2) return null; const n = J.glyphCount(cut.text); let a = 0, k = 1; for (let i = 0; i < w.length - 1; i++) { a += J.glyphCount(w[i]); k = i + 1; if (a >= n * 0.4) break; } return [w.slice(0, k).join(sep), w.slice(k).join(sep)]; };
+const fit = (t, f, w, h, o) => J.fitSize(t, f, w, h, o || {});
+
+/* 星抜き: the word is solid; exactly where the long star crosses it, it turns into its own outline */
+reg('layout', 'stCross', ['星抜き', 'Star Cross', '遇星變輪廓', '遇星变轮廓'], { tags: ALL, w: 1.1, emph: 2.2, treat: false, ae: 'huge', fits: n => n >= 1 && n <= 10,
+  plan: rng => ({ x: rng.pick([0.3, 0.7, 0.62]), k: rng.range(-0.14, 0.14), c: rng.chance(0.5) }),
+  render(env) { const { W, H, sc, st, cut } = env, u = Math.min(W, H), F = faces(st).big, q = cut.params, t = H > W && J.glyphCount(cut.text) > 4 ? J.splitLines(cut.text, 4) : cut.text;
+    const s = fit(t, F, W * 0.84, H * 0.56, { lead: 1.08 }), Z = env.zone, sx = W * (Z ? 0.5 : q.x), sy = H * 0.5, a = Z ? W * 0.5 : u * 0.95, b = Z ? H * 0.5 : u * 1.05, al = show(env, 0.14);
+    star(env, sx, sy, a, b, J.mix(sc.bg, q.c ? sc.accent : sc.accent2, 0.72), al, 0.16, q.k);
+    const base = { text: t, font: F, size: s, x: W / 2, y: H / 2, color: sc.fg, align: 'center', lead: 1.08, mi: 0 };
+    const bb = J.mainDraw(env, Object.assign({}, base, { clipFn: X => { X.rect(-W, -H, W * 3, H * 3); starPath(X, sx, sy, a, b, 0.16, q.k, true); } }));
+    J.mainDraw(env, Object.assign({}, base, { fill: false, stroke: Math.max(3, s * 0.03), strokeColor: sc.fg, ghost: false, clipFn: X => starPath(X, sx, sy, a, b, 0.16, q.k) }));
+    return bb; } });
+/* 主従: a small line and a very large one hang on the same left (or right) edge */
+reg('layout', 'stLead', ['主従', 'Lead & Key', '小字帶大字', '小字带大字'], { tags: ALL, w: 1.5, ae: 'mixed', fits: n => n >= 3 && n <= 18,
+  plan: rng => ({ r: rng.chance(0.35), up: rng.chance(0.4) }),
+  render(env) { const { W, H, sc, st, cut } = env, F = faces(st), h = halves(cut), q = cut.params, al = q.r ? 'right' : 'left', x = q.r ? W * 0.92 : W * 0.08;
+    if (!h) { const s = fit(cut.text, F.big, W * 0.84, H * 0.4); return J.mainDraw(env, { text: cut.text, font: F.big, size: s, x, y: H * 0.5, color: sc.fg, align: al, mi: 0 }); }
+    const [a, b] = q.up ? [h[1], h[0]] : h, sb = Math.min(fit(b, F.big, W * 0.84, H * 0.36), H * 0.34), sa = Math.min(sb * 0.42, fit(a, F.small, W * 0.8, H * 0.12)), yb = H * 0.56, ya = q.up ? yb + sb * 0.62 + sa * 0.75 : yb - sb * 0.62 - sa * 0.7;
+    return J.unionBB(J.mainDraw(env, { text: b, font: F.big, size: sb, x, y: yb, color: sc.fg, align: al, mi: q.up ? 0 : 1 }), J.mainDraw(env, { text: a, font: F.small, size: sa, x, y: ya, color: sc.accent, align: al, mi: q.up ? 1 : 0, ghost: false })); } });
+/* 二柱: two vertical columns, the second lower and larger */
+reg('layout', 'stColumns', ['二柱', 'Two Columns', '雙直排', '双竖排'], { tags: ALL, w: 1.2, portrait: 1.3, ae: 'vcols', fits: n => n >= 3 && n <= 18,
+  plan: rng => ({ f: rng.chance(0.5) }),
+  render(env) { const { W, H, sc, st, cut } = env, F = faces(st), h = halves(cut);
+    if (/[A-Za-z]/.test(cut.text) || !h) { const v = !/[A-Za-z]/.test(cut.text), s = v ? Math.min(fit(cut.text, F.big, W * 0.5, H * 0.84, { vertical: true }), H * 0.24) : fit(cut.text, F.big, W * 0.84, H * 0.4); return J.mainDraw(env, { text: cut.text, font: F.big, size: s, x: W / 2, y: H / 2, vertical: v, color: sc.fg, align: 'center', mi: 0 }); }
+    const sb = Math.min(fit(h[1], F.big, W * 0.5, H * 0.72, { vertical: true }), H * 0.22, W * 0.3), sa = Math.min(fit(h[0], F.small, W * 0.3, H * 0.62, { vertical: true }), sb * 0.55), gap = sb * 0.5 + sa * 0.95, cx = W / 2;
+    const mb = J.measure({ text: h[1], font: F.big, size: sb, vertical: true }).h, ma = J.measure({ text: h[0], font: F.small, size: sa, vertical: true }).h, top = Math.max(H * 0.08, (H - Math.max(mb + H * 0.08, ma)) / 2);
+    return J.unionBB(J.mainDraw(env, { text: h[0], font: F.small, size: sa, x: cx + gap * 0.62, y: top + ma / 2, vertical: true, color: sc.accent, align: 'center', mi: 0, ghost: false }), J.mainDraw(env, { text: h[1], font: F.big, size: sb, x: cx - gap * 0.4, y: Math.min(H * 0.93, top + H * 0.08 + mb) - mb / 2, vertical: true, color: sc.fg, align: 'center', mi: 1 })); } });
+/* 一行: a single quiet line on the lower third, with a hairline and a star */
+reg('layout', 'stLine', ['一行', 'Quiet Line', '一行收斂', '一行收敛'], { tags: ['calm', 'editorial', 'emotional', 'graphic'], w: 1.1, ae: 'center', fits: n => n <= 22,
+  plan: rng => ({ y: rng.pick([0.5, 0.62, 0.7]) }),
+  render(env) { const { W, H, sc, st, cut } = env, F = faces(st).big, u = Math.min(W, H), s = Math.min(fit(cut.text, F, W * 0.86, H * 0.3), u * 0.15), y = H * (H < W * 0.45 ? 0.46 : cut.params.y), w = J.measure({ text: cut.text, font: F, size: s }).w, e = E.outExpo(clamp(env.lt / 0.45)) * (1 - E.inCubic(env.pOut));
+    const bb = J.mainDraw(env, { text: cut.text, font: F, size: s, x: W / 2, y, color: sc.fg, align: 'center', mi: 0 }), ly = y + s * 0.82;
+    env.line([[W / 2 - w / 2, ly], [W / 2 - w / 2 + w * e, ly]], sc.accent, Math.max(1.5, u * 0.0025), 0.8, false); star(env, W / 2 - w / 2 + w * e, ly, u * 0.028, u * 0.04, sc.fg, show(env), 0.08); return bb; } });
+/* 斜走: big slanted line; its small half runs parallel above */
+reg('layout', 'stSlant', ['斜走', 'Slant Run', '斜排疾走', '斜排疾走'], { tags: ['pop', 'graphic', 'emotional'], w: 0.9, ae: 'diag', emph: 1.3, fits: n => n >= 2 && n <= 14,
+  plan: rng => ({ d: rng.pick([-9, -9, 8]) }),
+  render(env) { const { W, H, sc, st, cut } = env, F = faces(st), h = halves(cut), X = env.ctx, b = h ? h[1] : cut.text, sb = Math.min(fit(b, F.big, W * 0.8, H * 0.4), H * 0.38); let bb;
+    X.save(); X.translate(W / 2, H / 2); X.rotate(cut.params.d * J.DEG); X.translate(-W / 2, -H / 2);
+    const w = J.measure({ text: b, font: F.big, size: sb }).w;
+    bb = J.mainDraw(env, { text: b, font: F.big, size: sb, x: W / 2, y: H * (h ? 0.55 : 0.5), color: sc.fg, align: 'center', mi: h ? 1 : 0 });
+    if (h) { const sa = Math.min(sb * 0.4, fit(h[0], F.small, W * 0.7, H * 0.14)); bb = J.unionBB(bb, J.mainDraw(env, { text: h[0], font: F.small, size: sa, x: W / 2 - w / 2, y: H * 0.55 - sb * 0.62 - sa * 0.6, color: sc.accent, align: 'left', mi: 0, ghost: false })); }
+    X.restore(); return bb; } });
+/* 直交: a vertical word crosses a horizontal one at a corner */
+reg('layout', 'stCorner', ['直交', 'Right Angle', '橫直交錯', '横竖交错'], { tags: ['graphic', 'editorial', 'pop'], w: 1, ae: 'mixed', fits: n => n >= 4 && n <= 14,
+  plan: rng => ({ f: rng.chance(0.5) }),
+  render(env) { const { W, H, sc, st, cut } = env, F = faces(st), h = halves(cut); if (!h || /[A-Za-z]/.test(cut.text)) return J.LAYOUTS.stLead.render(env);
+    const f = cut.params.f ? -1 : 1, sv = Math.min(fit(h[0], F.big, W * 0.24, H * 0.8, { vertical: true }), H * 0.2, W * 0.2), mv = J.measure({ text: h[0], font: F.big, size: sv, vertical: true }).h, sh = Math.min(fit(h[1], F.big, W * 0.86 - sv * 1.25, H * 0.26), H * 0.2), mh = J.measure({ text: h[1], font: F.big, size: sh }).w, tot = sv * 1.25 + mh, x0 = (W - tot) / 2, top = (H - mv) / 2;
+    const xv = f > 0 ? x0 + sv / 2 : x0 + tot - sv / 2, xh = f > 0 ? x0 + sv * 1.25 : x0;
+    return J.unionBB(J.mainDraw(env, { text: h[0], font: F.big, size: sv, x: xv, y: H / 2, vertical: true, color: sc.accent, align: 'center', mi: 0 }), J.mainDraw(env, { text: h[1], font: F.big, size: sh, x: xh, y: Math.min(H * 0.92, top + mv) - sh * 0.5, color: sc.fg, align: 'left', mi: 1 })); } });
+/* 帯: the key word on a solid band, the rest small above it */
+reg('layout', 'stBand', ['帯', 'Solid Band', '實心橫帶', '实心横带'], { tags: ['graphic', 'pop', 'editorial'], w: 0.8, treat: false, ae: 'labels', fits: n => n >= 2 && n <= 14,
+  plan: rng => ({ r: rng.chance(0.4) }),
+  render(env) { const { W, H, sc, st, cut } = env, F = faces(st), h = halves(cut), b = h ? h[1] : cut.text, s = Math.min(fit(b, F.big, W * 0.72, H * 0.24), H * 0.2), w = J.measure({ text: b, font: F.big, size: s }).w + s * 0.7, r = cut.params.r, e = E.outExpo(clamp(env.lt / 0.3)), o = E.inCubic(env.pOut), y = H * 0.55, x = r ? W * 0.94 - w : W * 0.06, X = env.ctx;
+    env.rect(r ? x + w * (1 - e) : x + w * o, y - s * 0.66, w * Math.max(0, e - o), s * 1.32, sc.accent, 1, false);
+    X.save(); X.beginPath(); X.rect(r ? x + w * (1 - e) : x + w * o, y - s * 0.66, w * Math.max(0, e - o), s * 1.32); X.clip(); env.draw({ text: b, font: F.big, size: s, x: x + w / 2, y, color: J.lum(sc.accent) > 0.35 ? '#0a0a14' : '#ffffff', align: 'center', ghost: false }); X.restore();
+    let bb = { x0: x, y0: y - s * 0.66, x1: x + w, y1: y + s * 0.66, cx: x + w / 2, cy: y, boxes: [] };
+    if (h) { const sa = Math.min(s * 0.5, fit(h[0], F.small, W * 0.8, H * 0.12)), q = J.mainDraw(env, { text: h[0], font: F.small, size: sa, x: r ? x + w : x, y: y - s * 0.66 - sa * 0.85, color: sc.fg, align: r ? 'right' : 'left', mi: 0, ghost: false }); if (q) bb = J.unionBB(bb, q); }
+    return bb; } });
+
+/* ---------------- motion: whole phrases ---------------- */
+const mv = (g, k, nm, w, f, extra) => reg(g, k, nm, Object.assign({ tags: ALL, w, apply: f }, extra));
+const inD = { inDur: d => clamp(d * 0.3, 0.16, 0.34) }, outD = { outDur: d => clamp(d * 0.16, 0.1, 0.18) };
+const go = (x, y) => (env, it, p) => { const k = 1 - glide(p), s = Math.min(env.W, env.H); it.x += x * s * k; it.y += y * s * k; it.alpha = (it.alpha ?? 1) * clamp(p / 0.12 + 0.15); };
+mv('enter', 'stFromLeft', ['左から滑る', 'Glide from Left', '左側滑入', '左侧滑入'], 1.4, go(-0.17, 0), Object.assign({ ae: 'stretch' }, inD));
+mv('enter', 'stFromRight', ['右から滑る', 'Glide from Right', '右側滑入', '右侧滑入'], 1.4, go(0.17, 0), Object.assign({ ae: 'stretch' }, inD));
+mv('enter', 'stFromAbove', ['上から滑る', 'Glide from Above', '上方滑入', '上方滑入'], 1, go(0, -0.13), Object.assign({ ae: 'drop' }, inD));
+const box = it => J.itemBox(it);
+mv('enter', 'stShutter', ['窓が開く', 'Shutter', '遮罩拉開', '遮罩拉开'], 1.4, (env, it, p) => { const b = box(it), e = glide(p), m = it.size * 0.3; if (it.vertical) it.clipY = [b.y0 - m, b.y0 - m + (b.h + m * 2) * e]; else it.clip = [b.x0 - m, b.x0 - m + (b.w + m * 2) * e]; }, Object.assign({ ae: 'wipe' }, inD));
+mv('enter', 'stOpen', ['中央から開く', 'Open from Centre', '中央展開', '中央展开'], 1, (env, it, p) => { const b = box(it), e = glide(p), m = it.size * 0.3; if (it.vertical) { const h = (b.h / 2 + m) * e; it.clipY = [b.cy - h, b.cy + h]; } else { const w = (b.w / 2 + m) * e; it.clip = [b.cx - w, b.cx + w]; } }, Object.assign({ ae: 'wipe' }, inD));
+mv('exit', 'stDim', ['さっと消える', 'Quick Dim', '俐落淡出', '利落淡出'], 1.2, (env, it, p) => { it.alpha = (it.alpha ?? 1) * (1 - p); }, Object.assign({ ae: 'blur' }, outD));
+mv('exit', 'stShut', ['窓が閉じる', 'Shutter Close', '遮罩收合', '遮罩收合'], 1, (env, it, p) => { const b = box(it), e = E.inCubic(p), m = it.size * 0.3; if (it.vertical) it.clipY = [b.y0 - m + (b.h + m * 2) * e, b.y1 + m]; else it.clip = [b.x0 - m + (b.w + m * 2) * e, b.x1 + m]; if (p > 0.995) it.alpha = 0; }, Object.assign({ ae: 'wipe' }, outD));
+mv('hold', 'stCarry', ['流れのまま', 'Carry On', '等速輕移', '匀速轻移'], 1.6, (env, it, amt) => { it.x += Math.min(env.W, env.H) * 0.006 * env.ltb * (env.fx.motion ?? 0.7) * amt * (J.r(it.seed | 0, 5) < 0.5 ? -1 : 1); }, { ae: 'drift' });
+reg('cam', 'stDrift', ['等速の寄り', 'Even Push', '等速推近', '匀速推近'], { tags: ALL, w: 2, plan: rng => ({ x: rng.range(-1, 1) }), get: (env, q) => { const u = clamp(env.lt / Math.max(0.3, env.cut.dur)), m = env.fx.motion ?? 0.7; return { s: 1 + 0.035 * m * u, x: q.x * env.W * 0.006 * m * u }; } });
+
+/* ---------------- text treatment, decoration ---------------- */
+/* 刀入れ: one straight cut through the whole phrase */
+reg('treat', 'stKnife', ['刀入れ', 'Knife Cut', '刀切', '刀切'], { tags: ALL, w: 1, ae: 'cutShift', plan: rng => ({ d: rng.range(0.012, 0.02), a: rng.range(-0.2, 0.2), y: rng.range(-0.12, 0.16) }),
+  apply(env, it, q) { if (it.fill === false || it.pieces || it.bands || it.clipFn || !(it.size > 60)) return; const b = J.itemBox(it), s = it.size, cy = b.cy + (it.vertical ? 0 : q.y * s), g = s * q.d, x0 = b.x0 - s * 2, x1 = b.x1 + s * 2, y = x => cy + (x - b.cx) * q.a * (it.vertical ? 1.6 : 0.5), top = b.y0 - s * 3, bot = b.y1 + s * 3;
+    it.clipFn = X => { X.moveTo(x0, top); X.lineTo(x1, top); X.lineTo(x1, y(x1) - g); X.lineTo(x0, y(x0) - g); X.closePath(); X.moveTo(x0, y(x0) + g); X.lineTo(x1, y(x1) + g); X.lineTo(x1, bot); X.lineTo(x0, bot); X.closePath(); }; } });
+reg('decor', 'stSpark', ['添え星', 'Small Stars', '點綴小星', '点缀小星'], { tags: ALL, w: 1, layer: 'front', subtle: true, ae: 'sparks',
+  draw(env, bb, d) { bb = J.centerBB(env, bb); const u = Math.min(env.W, env.H), a = show(env, 0.18), n = Math.min(3, d.n); for (let i = 0; i < n; i++) { const r = u * (0.022 + 0.03 * J.r(d.seed, i, 1)), rt = (i + (d.right ? 1 : 0)) % 2, x = clamp(rt ? bb.x1 + r * (1.4 + J.r(d.seed, i, 2) * 2) : bb.x0 - r * (1.4 + J.r(d.seed, i, 2) * 2), r, env.W - r), y = clamp(J.lerp(bb.y0 - r * 2, bb.y1 + r * 2, i % 2 ? 0.95 : 0.05), r, env.H - r); star(env, x, y, r, r * 1.35, i ? env.sc.accent : env.sc.fg, a, 0.08); } } });
+reg('decor', 'stRule', ['星の罫', 'Star Rule', '星線', '星线'], { tags: ['editorial', 'calm', 'graphic', 'emotional'], w: 0.8, layer: 'front', subtle: true, ae: 'leaders',
+  draw(env, bb, d) { bb = J.centerBB(env, bb); const u = Math.min(env.W, env.H), e = E.outExpo(clamp(env.lt / 0.4)) * (1 - E.inCubic(env.pOut)), y = clamp(d.low ? bb.y1 + u * 0.05 : bb.y0 - u * 0.05, u * 0.04, env.H - u * 0.04), x0 = d.right ? bb.x1 : bb.x0, x1 = d.right ? bb.x0 : bb.x1, x = J.lerp(x0, x1, e); env.line([[x0, y], [x, y]], env.sc.accent, Math.max(1.4, u * 0.002), 0.75, false); star(env, x, y, u * 0.018, u * 0.026, env.sc.fg, show(env), 0.08); } });
+
+/* ---------------- cuts ---------------- */
+/* 裂け: the frame tears into a few horizontal strips for two or three frames */
+function tear(ctx, img, info, k, amp, seed) { const { cw, ch } = info; let y = 0, i = 0; while (y < ch && i < 26) { const h = Math.max(4, ch * (0.012 + 0.07 * Math.pow(J.r(seed, i, 1), 2))), dx = J.r(seed, i, 2) < 0.6 ? J.rs(seed, i, 3) * cw * 0.09 * amp * (1 - k) : 0; ctx.drawImage(img, 0, y, cw, Math.min(h, ch - y), dx, y, cw, Math.min(h, ch - y)); y += h; i++; } if (y < ch) ctx.drawImage(img, 0, y, cw, ch - y, 0, y, cw, ch - y); }
+reg('fx', 'stTear', ['裂け', 'Tear', '橫向撕裂', '横向撕裂'], { tags: ['graphic', 'emotional', 'pop', 'glitch'], w: 0.9, dur: 3, pre: 0, scratch: true, ae: 'slice', draw(ctx, ev, k, info) { tear(ctx, info.S, info, k, clamp(ev.amp ?? 1, 0.4, 1.2), info.step); } });
+reg('trans', 'stTearCut', ['裂けて切替', 'Tear Cut', '撕裂切換', '撕裂切换'], { tags: ALL, w: 1, dur: 0.16, ae: 'cut', draw(ctx, A, B, p, info) { if (p <= 0) { ctx.drawImage(A, 0, 0); return; } if (p >= 1) { ctx.drawImage(B, 0, 0); return; } tear(ctx, p < 0.4 ? A : B, info, p < 0.4 ? 1 - p / 0.4 : (p - 0.4) / 0.6, 1, info.step + info.seed); } });
+reg('trans', 'stDip', ['暗転', 'Dip', '暗場轉換', '暗场转换'], { tags: ALL, w: 0.8, dur: 0.22, ae: 'blur', draw(ctx, A, B, p, info) { ctx.drawImage(p < 0.45 ? A : B, 0, 0); const a = p < 0.45 ? p / 0.45 : 1 - (p - 0.45) / 0.55; if (a > 0.003) { ctx.globalAlpha = a; ctx.fillStyle = info.sc.bg; ctx.fillRect(0, 0, info.cw, info.ch); ctx.globalAlpha = 1; } } });
+/* 星切替: the next frame opens inside a growing star */
+reg('trans', 'stStarOpen', ['星で開く', 'Star Open', '星形展開', '星形展开'], { tags: ['graphic', 'pop', 'emotional'], w: 0.6, dur: 0.3, ae: 'wipe', draw(ctx, A, B, p, info) { ctx.drawImage(p >= 1 ? B : A, 0, 0); if (p <= 0 || p >= 1) return; const { cw, ch } = info, e = E.inCubic(p) * 0.4 + p * 0.6, R = Math.hypot(cw, ch) * 5 * e * e; ctx.save(); ctx.beginPath(); starPath(ctx, cw / 2, ch / 2, R, R * 1.2, 0.16 + 0.3 * e); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore(); } });
+
+/* ---------------- colour sets ---------------- */
+const F = { display: ['shippori', 'mincho_black'], serif: ['mincho_bold', 'mincho'], body: ['gothic_med'], mono: ['mono'] };
+const own = (g, m) => Object.fromEntries(J.order(g).filter(k => J.registry(g)[k].pack === P).map(k => [k, m]));
+const style = (k, nm, desc, schemes) => { const n = N(...nm), d = N(...desc); J.STYLES[k] = { name: n.name, desc: d.name, set: P, moods: ['graphic', 'emotional', 'calm'], schemes, fonts: F, texture: { grain: 0.45, paper: 0, scan: 0 }, ghost: 0.35,
+  bias: { layout: own('layout', 3), enter: own('enter', 4), exit: own('exit', 4), hold: own('hold', 3), bg: own('bg', 5), cam: own('cam', 3), trans: own('trans', 4), treat: own('treat', 3) }, decor: own('decor', 2), hud: false }; if (!J.STYLE_ORDER.includes(k)) J.STYLE_ORDER.push(k); };
+style('starblue', ['星夜・藍', 'Starry Blue', '星夜・藍', '星夜・蓝'], ['藍黒地・白の明朝・長い星', 'Blue-black, white serif, long stars', '藍黑底・白色粗明體・長星芒', '蓝黑底・白色粗宋体・长星芒'], [
+  { bg: '#07070F', fg: '#F4F4FF', sub: '#A9ACD6', accent: '#8C99FF', accent2: '#B07CFF', ink: '#F4F4FF', dim: '#17182E', ghostA: '#4D5BFF', ghostB: '#B07CFF' },
+  { bg: '#2A1FE0', fg: '#FFFFFF', sub: '#CDD1FF', accent: '#B9C0FF', accent2: '#0B0B24', ink: '#FFFFFF', dim: '#3930E8', ghostA: '#0B0B24', ghostB: '#8C99FF' }]);
+style('starviolet', ['星夜・紫', 'Starry Violet', '星夜・紫', '星夜・紫'], ['紫黒地・淡紫の文字', 'Violet-black with pale violet type', '紫黑底・淡紫文字', '紫黑底・淡紫文字'], [
+  { bg: '#0C0716', fg: '#F3ECFF', sub: '#BBA6DC', accent: '#B07CFF', accent2: '#6F7BFF', ink: '#F3ECFF', dim: '#221436', ghostA: '#7A2BF0', ghostB: '#6F7BFF' },
+  { bg: '#C9B2FF', fg: '#14082B', sub: '#4B3580', accent: '#5A1FC0', accent2: '#FFFFFF', ink: '#14082B', dim: '#BBA0F8', ghostA: '#5A1FC0', ghostB: '#FFFFFF' }]);
+style('starwhite', ['白夜', 'White Night', '白夜', '白夜'], ['白地・紺の明朝', 'Pale ground, navy serif', '白底・深藍明體', '白底・深蓝宋体'], [
+  { bg: '#EDEDF8', fg: '#0B0B24', sub: '#4C4F7A', accent: '#2A1FE0', accent2: '#8A5BE8', ink: '#0B0B24', dim: '#DCDCEE', ghostA: '#8C99FF', ghostB: '#B07CFF' },
+  { bg: '#0B0B24', fg: '#F4F4FF', sub: '#A9ACD6', accent: '#8C99FF', accent2: '#B07CFF', ink: '#F4F4FF', dim: '#1B1B3C', ghostA: '#4D5BFF', ghostB: '#B07CFF' }]);
+J.STAR_THEME = N('星夜', 'Starry', '星夜', '星夜').name;
+})();
+
 /* JIZURA pack: styles — twelve more style packs (配色セット: colour schemes, font roles, texture, tendencies) */
 (() => {
 'use strict';
@@ -58787,6 +59241,8 @@ trReg('wzMawariButai', { name: '回り舞台', en: 'Revolving Stage', tags: ['gr
       part set AND to 追加分2: its entries are picked only when both
       switches are on. 和風 entries of 追加分2 carry wa: true as usual.
       With 追加分2 off, random picks are exactly what they were before.
+   5) 星夜 (star, off by default; src/11p_star.js): long stars, heavy mincho,
+      whole-phrase motion. The 星夜 theme turns it on.
    Pack authors: packs not listed in J.BASE_PACKS count as 追加分;
    add Japanese-motif keys to J.WA (or set `wa: true` on the def).
    ============================================================ */
@@ -58804,7 +59260,7 @@ J.WA = {
   treat: ['monoGrid'],
   style: ['sakura', 'sumi'],
 };
-J.SETS = { horror: { on: false }, typo: { on: true }, kinetic: { on: true }, extra2: { on: false } };   // on = default (UI labels live in 12_ui.js)
+J.SETS = { horror: { on: false }, typo: { on: true }, kinetic: { on: true }, extra2: { on: false }, star: { on: false } };   // on = default (UI labels live in 12_ui.js)
 J.SET_ORDER = Object.keys(J.SETS);
 /* is this part set switched on in the project? (old projects without the flag get the default) */
 J.setOn = (project, set) => { const v = project && project[set]; return typeof v === 'boolean' ? v : !!(J.SETS[set] && J.SETS[set].on); };
@@ -59510,6 +59966,9 @@ function mergeProject(p) {
   for (const uf of o.userFonts) if (!J.FONTS[uf.key]) J.addUserFont(uf.key, uf.label, uf.family, uf.weight);
   migrateOrder(o, p);
   o.themeId = p && typeof p.themeId === 'string' && J.THEMES && J.THEMES[p.themeId] ? p.themeId : null;
+  o.cast = p && p.cast ? J.castClean(p.cast) : null; o.whole = !!(p && p.whole === true);
+  for (const v of Object.values(o.overrides)) if (v.cast) { const c = J.castLineClean(v.cast); if (c) v.cast = c; else delete v.cast; }
+  delete o.castData;
   o.fonts = {};
   for (const [role, k] of Object.entries((p && p.fonts) || {})) if (typeof k === 'string' && J.FONTS[k] && /^[\w-]+$/.test(role)) o.fonts[role] = k;
   return o;
@@ -59527,13 +59986,13 @@ function migrateOrder(o, p) {
     o.exportRange = idx.length ? { from: Math.min(...idx), to: Math.max(...idx) } : null;
   }
 }
-const SET_UI = { horror: { name: '호러', badge: 'H' }, typo: { name: '타이포그래피', badge: 'T' }, kinetic: { name: '키네틱', badge: 'K' }, extra2: { name: '추가 2', badge: 'E2' } };
+const SET_UI = { horror: { name: '호러', badge: 'H' }, typo: { name: '타이포그래피', badge: 'T' }, kinetic: { name: '키네틱', badge: 'K' }, extra2: { name: '추가 2', badge: 'E2' }, star: { name: J.STAR_THEME, badge: '★' } };
 function setBadges(d) {
   return (d && d.extra ? '<span class="set-badge ex" title="첫 공개 이후 추가">추가</span>' : '') + (d && d.wa ? '<span class="set-badge" title="일본풍 연출">일</span>' : '')
     + (d && d.set && SET_UI[d.set] ? `<span class="set-badge set-${d.set}" title="${SET_UI[d.set].name}">${SET_UI[d.set].badge}</span>` : '')
     + (d && d.x2 && d.set !== 'extra2' ? `<span class="set-badge set-extra2" title="${SET_UI.extra2.name}">${SET_UI.extra2.badge}</span>` : '');
 }
-function loadLocal() { try { const s = localStorage.getItem(LS_KEY); if (s) return mergeProject(JSON.parse(s)); } catch (e) {} return mergeProject(null); }
+function loadLocal() { try { const s = localStorage.getItem(LS_KEY); if (s) return mergeProject(JSON.parse(s)); } catch (e) {} const p = mergeProject(null); return J.castStarter && !window.__adobe_cep__ ? J.castStarter(p) : p; }
 let saveTimer = 0;
 function autosave() { clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 700); }
 function flushSave() { clearTimeout(saveTimer); try { localStorage.setItem(LS_KEY, JSON.stringify(S.project)); } catch (e) {} }
@@ -59567,7 +60026,7 @@ function replan() {
   renderLines(); sizeViewport(); drawTimeline(); updateTimeUI();
   lastCutIdx = -2;
   if (typeof cutPick !== 'undefined' && cutPick.g) fillCutPick();
-  S.need = true; autosave(); ensureFonts(); drawSwatch(); showNow();
+  S.need = true; autosave(); ensureFonts(); drawSwatch(); showNow(); if (J.castSync) J.castSync();
   clearTimeout(warmTimer); warmTimer = setTimeout(warm, 450);
 }
 /* pre-decompose glyphs used by piece animations while the editor is idle, so playback does not hitch */
@@ -59782,7 +60241,7 @@ function seek(t) {
 
 /* ---------------- timeline ---------------- */
 // zoomable view: [TL.off, TL.off + D / TL.z] seconds; line starts are draggable handles in the top band
-const layoutHue = k => (J.LAYOUT_ORDER.indexOf(k) * 37 + 30) % 360;
+const layoutHue = k => 205 + (J.LAYOUT_ORDER.indexOf(k) * 37) % 110;
 const TL = { z: 1, off: 0, hover: -1, drag: -1, hoverCut: null, dragCut: null };
 function lyricLineCuts(li) {
   return S.plan.cuts.filter(c => c.line === li && J.LAYOUTS[c.layout] && !J.LAYOUTS[c.layout].special);
@@ -59812,18 +60271,19 @@ function drawTimeline() {
   // follow the playhead while playing (zoomed in)
   if (TL.z > 1 && S.playing && TL.drag < 0 && !TL.dragCut && (S.t < off || S.t > off + vd * 0.92)) { TL.off = S.t - vd * 0.1; ({ D, vd, off } = tlView()); }
   const x = c.getContext('2d'), X = t => (t - off) / vd * w, T = px => off + px / w * vd;
-  x.fillStyle = '#131316'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#0d0d1a'; x.fillRect(0, 0, w, h);
   if (S.audio && S.audio.peaks) {
     const pk = S.audio.peaks, n = pk.length, sd = S.audio.duration;
-    x.fillStyle = '#2b2b33';
+    x.fillStyle = '#23244a';
     for (let i = 0; i < w; i += 2) { const t = T(i); if (t > sd) break; if (t < 0) continue; const v = pk[Math.min(n - 1, Math.floor(t / sd * n))]; const hh = v * h * 0.8; x.fillRect(i, h * 0.6 - hh / 2, 1.5, hh); }
   }
   const beats = S.plan.beats || [];
-  x.fillStyle = '#3a3a44';
+  x.fillStyle = '#3a3c66';
   for (const b of beats) { if (b < off) continue; if (b > off + vd) break; x.fillRect(Math.round(X(b)), h - 6 * dpr, 1, 6 * dpr); }
-  const top = h * 0.3, bot = h - 8 * dpr;
+  const lane = S.plan.cast && J.castLane ? 16 * dpr : 0, top = h * 0.26, bot = h - 8 * dpr - lane;
+  if (lane) J.castLane(x, { X, w, y: bot + 2 * dpr, h: lane - 3 * dpr, dpr });
   const R = exportRange();
-  if (R) { x.fillStyle = 'rgba(245,165,12,0.10)'; x.fillRect(X(R.t0), 0, X(R.t1) - X(R.t0), h); }
+  if (R) { x.fillStyle = 'rgba(154,164,255,0.10)'; x.fillRect(X(R.t0), 0, X(R.t1) - X(R.t0), h); }
   for (const cut of S.plan.cuts) {
     const x0 = X(cut.start), x1 = X(cut.end);
     if (x1 < 0 || x0 > w) continue;
@@ -59847,11 +60307,11 @@ function drawTimeline() {
       const act = (TL.dragCut && TL.dragCut.line === ln.index && TL.dragCut.k === k) || (TL.hoverCut && TL.hoverCut.line === ln.index && TL.hoverCut.k === k);
       const man = ct[k] != null;
       if (act || man) {
-        x.fillStyle = act ? '#f5a50c' : '#6fb7c8';
+        x.fillStyle = act ? '#9aa4ff' : '#d0a8ff';
         x.fillRect(cx - dpr, top, 2.5 * dpr, bot - top);
       }
       const my = (top + bot) * 0.5, r2 = (act ? 4.2 : 3) * dpr;
-      x.fillStyle = act ? '#f5a50c' : man ? '#6fb7c8' : 'rgba(236,231,225,0.65)';
+      x.fillStyle = act ? '#9aa4ff' : man ? '#d0a8ff' : 'rgba(236,231,225,0.65)';
       x.beginPath(); x.moveTo(cx, my - r2); x.lineTo(cx + r2, my); x.lineTo(cx, my + r2); x.lineTo(cx - r2, my); x.closePath(); x.fill();
     }
   }
@@ -59861,22 +60321,22 @@ function drawTimeline() {
     const lx = X(ln.start);
     if (lx < -20 * dpr || lx > w + 2) continue;
     const on = ln.index === TL.drag || ln.index === TL.hover, man = LT[ln.index] != null;
-    x.fillStyle = on ? '#f5a50c' : man ? '#6fb7c8' : '#5d5a63'; x.fillRect(lx - (on ? dpr : 0), 0, on ? 2 * dpr : 1, top);
+    x.fillStyle = on ? '#9aa4ff' : man ? '#d0a8ff' : '#5c5f8a'; x.fillRect(lx - (on ? dpr : 0), 0, on ? 2 * dpr : 1, top);
     // handle
     x.beginPath(); x.moveTo(lx - 5 * dpr, 0); x.lineTo(lx + 5 * dpr, 0); x.lineTo(lx, 7 * dpr); x.closePath(); x.fill();
-    x.fillStyle = on ? '#f5a50c' : '#8e8a94'; x.fillText(String(ln.index + 1).padStart(2, '0') + (ln.interlude ? ' 간주' : ''), lx + 4 * dpr, 17 * dpr);
+    x.fillStyle = on ? '#9aa4ff' : '#9a9dc4'; x.fillText(String(ln.index + 1).padStart(2, '0') + (ln.interlude ? ' 간주' : ''), lx + 4 * dpr, 17 * dpr);
   }
   if (TL.z > 1) {                                          // where the view sits in the whole song
     x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(0, h - 2 * dpr, w, 2 * dpr);
-    x.fillStyle = '#f5a50c'; x.fillRect(off / D * w, h - 2 * dpr, Math.max(4, vd / D * w), 2 * dpr);
+    x.fillStyle = '#9aa4ff'; x.fillRect(off / D * w, h - 2 * dpr, Math.max(4, vd / D * w), 2 * dpr);
   }
   if (S.loop === 'line' || S.loop === 'cut') {
     const r = activeLoopRange();
-    x.fillStyle = 'rgba(245,165,12,0.16)';
+    x.fillStyle = 'rgba(154,164,255,0.16)';
     x.fillRect(X(r.start), 0, Math.max(2 * dpr, X(r.end) - X(r.start)), h);
   }
   const px = X(S.t);
-  x.fillStyle = '#f5a50c'; x.fillRect(Math.round(px) - dpr, 0, 2 * dpr, h);
+  x.fillStyle = '#9aa4ff'; x.fillRect(Math.round(px) - dpr, 0, 2 * dpr, h);
 }
 function tlTime(ev) {
   const r = $('timeline').getBoundingClientRect(), { vd, off } = tlView();
@@ -60066,7 +60526,7 @@ function updateCutInfo() {
   if (li !== S.curLine) {
     S.lineEls.forEach((el, i) => el.classList.toggle('cur', i === li));
     if (S.titleEl) S.titleEl.classList.toggle('cur', !!(cut && cut.layout === 'title'));
-    S.curLine = li; followLine(li);
+    S.curLine = li; followLine(li); if (J.castSync) J.castSync();
   }
   if (idx === lastCutIdx) return;
   lastCutIdx = idx;
@@ -60481,6 +60941,7 @@ async function resetAll() {
   if (S.tap) stopTap();
   pause();
   audioSeq++;                                  // a song still being analysed must not come back after the reset
+  if (J.castForget) await J.castForget(S.project);
   S.project = mergeProject(null); S.project.lyrics = '';
   S.audio = null; if ($('audioFile')) $('audioFile').value = '';
   clearRefMedia(true);
@@ -60800,7 +61261,7 @@ function randomPalette() {
 
 /* ---------------- history of looks (◀ ▶) ---------------- */
 // only the "look" is tracked — lyrics, timing and output settings are never rolled back
-const HKEYS = ['style', 'mood', 'seed', 'fx', 'enabled', 'fonts', 'colors', 'overrides', 'locks'];
+const HKEYS = ['style', 'mood', 'seed', 'fx', 'enabled', 'fonts', 'colors', 'overrides', 'locks', 'cast', 'whole'];
 const H = { list: [], i: -1 };
 const lookSnap = () => JSON.stringify(Object.fromEntries(HKEYS.map(k => [k, S.project[k] ?? null])));
 function remember() {            // call before changing the look: makes sure the current look is on the stack
@@ -60939,7 +61400,7 @@ function rerollPart(part) {
     const th = J.THEMES[P.themeId] ? P.themeId : null;
     const r = th ? J.omakase(P, Math.random, th) : J.omakase(P);
     Object.assign(P, { mood: r.mood, fx: r.fx, enabled: r.enabled });
-    for (const k of ['wa', 'extra', ...J.SET_ORDER]) if (r[k] === true) P[k] = true;     // switches the theme needs
+    for (const k of ['wa', 'extra', 'whole', ...J.SET_ORDER]) if (r[k] === true) P[k] = true;     // switches the theme needs
     restoreEnabled(keepE); restoreParams(keepP);
     msg = `분위기: ${J.MOODS[r.mood].name}`;
   } else if (part === 'cut') {
@@ -61069,7 +61530,7 @@ function paintTechCanvas(cv, g, k, t) {
   try {
     previewR.frame(ctx, plan, t, { scale: cv.width / plan.W, fast: true, noHud: true, noGhost: g !== 'fx' });
   } catch (e) {
-    ctx.fillStyle = '#131316'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#0d0d1a'; ctx.fillRect(0, 0, cv.width, cv.height);
   }
   cv.dataset.ready = '1';
 }
@@ -61386,6 +61847,7 @@ function syncUI() {
   $('snap').checked = !!S.project.timing.snap;
   document.querySelectorAll('.wa-toggle').forEach(el => { el.checked = S.project.wa !== false; });
   document.querySelectorAll('.extra-toggle').forEach(el => { el.checked = S.project.extra === true; });
+  document.querySelectorAll('.whole-toggle').forEach(el => { el.checked = !!S.project.whole; });
   for (const set of J.SET_ORDER) document.querySelectorAll('.' + set + '-toggle').forEach(el => { el.checked = J.setOn(S.project, set); });
   document.querySelectorAll('.unify-toggle').forEach(el => { el.checked = S.project.unify === true; });
   document.querySelectorAll('.typeset-toggle').forEach(el => { el.checked = S.project.typeset === true; });
@@ -61565,6 +62027,8 @@ function bind() {
   }));
   setSwitch('extra-toggle', 'extra', true, '추가 연출: 사용', '추가 연출: 사용 안 함 (초기 공개판 연출만)');
   setSwitch('wa-toggle', 'wa', true, '일본풍 연출: 사용', '일본풍 연출: 사용 안 함 (자동 생성·셔플에서 제외)');
+  setSwitch('star-toggle', 'star', false, J.STAR_THEME + ' ✓', J.STAR_THEME + ' ✕');
+  setSwitch('whole-toggle', 'whole', false, J.castText('whole') + ' ✓', J.castText('whole') + ' ✕');
   setSwitch('typo-toggle', 'typo', true, '타이포그래피 부품: 사용', '타이포그래피 부품: 사용 안 함(자동 생성·셔플에서 선택되지 않음)');
   setSwitch('kinetic-toggle', 'kinetic', true, '키네틱 부품: 사용', '키네틱 부품: 사용 안 함(자동 생성·셔플에서 선택되지 않음)');
   setSwitch('extra2-toggle', 'extra2', true, '추가 연출 2: 사용', '추가 연출 2: 사용 안 함');
@@ -61664,7 +62128,7 @@ function bind() {
   const openTerms = () => { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
   document.querySelectorAll('.terms-open').forEach(b => b.addEventListener('click', openTerms));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close ? dlg.close() : dlg.removeAttribute('open'); });   // click on the backdrop
-  $('btnSave').addEventListener('click', () => J.saveFile(baseName() + '.jizura.json', JSON.stringify(Object.assign({}, S.project, { appVersion: '0.14.2' }), null, 1)));
+  $('btnSave').addEventListener('click', async () => { const p = Object.assign({}, S.project, { appVersion: '0.15.0' }); J.saveFile(baseName() + '.jizura.json', JSON.stringify(J.castEmbed ? await J.castEmbed(p) : p, null, 1)); });
   $('btnAE').addEventListener('click', () => J.saveFile(baseName() + rangeSuffix() + '_ae.json', JSON.stringify(J.planForAE(S.plan, S.project, exportRange()), null, 1)));
   audioNameDefault = $('audioName').textContent;
   $('btnClearLyrics').addEventListener('click', clearLyrics);
@@ -61736,7 +62200,7 @@ async function openProjectFile(f) {
     const np = mergeProject(raw);
     if (S.tap) stopTap();
     pause();
-    S.project = np;
+    S.project = np; if (J.castAdopt) J.castAdopt(raw, np);
     // another project: undo and 前の案 / 次の案 belonged to the old one
     ED.undo = []; ED.redo = []; H.list = []; H.i = -1; lyricBase = null; S.selLines.clear(); S.lastSelLine = -1;
     syncUI(); replan(); restoreFonts(); commit(); updateEditBtns(); flushSave();
@@ -61761,6 +62225,8 @@ function bindDrop() {
     const proj = files.find(f => ext(f) === 'json');
     const lyr = files.find(f => ['lrc', 'srt', 'vtt', 'txt'].includes(ext(f)));
     if (proj) { openProjectFile(proj); return; }            // a project brings its own lyrics
+    const pics = files.filter(f => /^image\/(png|webp|jpeg|avif)$/.test(f.type));
+    if (pics.length && J.castAddFiles) { remember(); J.castAddFiles(pics); if (!song && !lyr) return; }
     if (!song && !lyr) { toast('불러올 수 있는 것은 곡, 가사(LRC / SRT), 프로젝트(.json)입니다'); return; }
     (async () => { if (lyr) await openLyricFile(lyr); if (song) loadAudioFile(song); })();
   });
@@ -61878,7 +62344,176 @@ function boot() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 J.ui = S;
 // hooks for hosts that embed the app (the After Effects CEP panel)
-J.uiApi = { toast, replan, syncUI, pause, seek, flushSave, loadAudioFile, restartPreview, exportRange, exportRangeLines };
+J.uiApi = { toast, remember, commit, replan, syncUI, pause, seek, flushSave, loadAudioFile, restartPreview, exportRange, exportRangeLines };
+})();
+
+/* ============================================================
+   JIZURA — editor UI for the cast (人物素材), 整句一起動 and the 星夜 set
+   Runs before the editor boots: it adds its controls to the page, the editor then binds and syncs them.
+   All copy is here, in every edition's language: [ja, en, zh-Hant, zh-Hans, ko, id, vi]
+   ============================================================ */
+(() => {
+'use strict';
+if (!document.getElementById('app')) return;
+const $ = id => document.getElementById(id), S = J.ui, api = J.uiApi;
+const LI = (l => /^ja/i.test(l) ? 0 : /^zh-hant/i.test(l) ? 2 : /^zh/i.test(l) ? 3 : /^ko/i.test(l) ? 4 : /^id/i.test(l) ? 5 : /^vi/i.test(l) ? 6 : 1)(document.documentElement.lang || 'ja');
+const T = {
+  tab: ['素材', 'Cast', '素材', '素材', '소재', 'Tokoh', 'Nhân vật'],
+  use: ['人物素材を使う', 'Use pictures', '使用人物素材', '使用人物素材', '인물 소재 사용', 'Gunakan gambar tokoh', 'Dùng ảnh nhân vật'],
+  useS: ['歌詞と一緒に配置し、書き出しにも入ります', 'Staged with the lyrics and included in exports', '和歌詞一起排版，輸出也會包含', '和歌词一起排版，导出也会包含', '가사와 함께 배치되고 내보내기에도 들어갑니다', 'Ditata bersama lirik dan ikut diekspor', 'Bố trí cùng lời hát và có trong video xuất ra'],
+  add: ['画像を追加', 'Add pictures', '加入圖片', '加入图片', '이미지 추가', 'Tambah gambar', 'Thêm ảnh'],
+  demo: ['仮の人物で試す', 'Try a stand-in', '先用替身試排', '先用替身试排', '임시 인물로 시험', 'Coba tokoh contoh', 'Thử nhân vật mẫu'],
+  note: ['背景が透明な PNG / WebP がおすすめです。画像はこのブラウザの中だけに保存され、送信されません。', 'Transparent PNG / WebP works best. Pictures stay in this browser and are never uploaded.', '建議用去背的 PNG／WebP。圖片只存在這個瀏覽器，不會上傳。', '建议用去背的 PNG／WebP。图片只存在这个浏览器，不会上传。', '배경이 투명한 PNG / WebP를 권장합니다. 이미지는 이 브라우저에만 저장되며 전송되지 않습니다.', 'PNG / WebP transparan paling cocok. Gambar hanya disimpan di browser ini dan tidak pernah diunggah.', 'Nên dùng PNG / WebP nền trong suốt. Ảnh chỉ lưu trong trình duyệt này và không bao giờ được tải lên.'],
+  reserve: ['歌詞を人物からよける', 'Keep lyrics clear of the figure', '歌詞自動讓開人物', '歌词自动让开人物', '가사가 인물을 피하게', 'Jauhkan lirik dari tokoh', 'Tránh chữ đè lên nhân vật'],
+  size: ['大きさ', 'Framing', '遠近', '远近', '크기', 'Ukuran', 'Khung hình'], auto: ['自動', 'Auto', '自動', '自动', '자동', 'Otomatis', 'Tự động'],
+  full: ['全身', 'Full', '全身', '全身', '전신', 'Penuh', 'Toàn thân'], bust: ['半身', 'Half', '半身', '半身', '상반신', 'Setengah', 'Nửa người'], close: ['アップ', 'Close', '特寫', '特写', '클로즈업', 'Dekat', 'Cận cảnh'],
+  mix: ['出し方', 'Order', '出場', '出场', '등장', 'Urutan', 'Thứ tự'], turn: ['交代で', 'In turn', '輪流', '轮流', '번갈아', 'Bergantian', 'Lần lượt'], duo: ['ときどき二人', 'Sometimes together', '偶爾雙人', '偶尔双人', '가끔 둘이', 'Kadang berdua', 'Đôi khi cả hai'],
+  tone: ['色', 'Tone', '色調', '色调', '색조', 'Nada warna', 'Tông màu'], none: ['そのまま', 'Original', '原色', '原色', '원본', 'Asli', 'Gốc'], night: ['夜', 'Night', '夜色', '夜色', '밤', 'Malam', 'Đêm'], mono: ['モノクロ', 'Mono', '黑白', '黑白', '흑백', 'Mono', 'Đơn sắc'],
+  ghost: ['影の分身', 'Shadow double', '背後分身', '背后分身', '그림자 분신', 'Bayangan ganda', 'Bóng đôi'], halo: ['背後の光', 'Back light', '背光', '背光', '후광', 'Cahaya latar', 'Ánh sáng nền'], push: ['寄り', 'Push-in', '推近', '推近', '다가가기', 'Dorong masuk', 'Tiến gần'], alpha: ['濃さ', 'Opacity', '不透明度', '不透明度', '불투명도', 'Opasitas', 'Độ đậm'],
+  line: ['この行の配置', 'This line', '這一句的排法', '这一句的排法', '이 줄의 배치', 'Baris ini', 'Dòng này'], noLine: ['歌詞の行に再生位置を合わせてください', 'Move the playhead onto a lyric line', '把播放位置移到有歌詞的地方', '把播放位置移到有歌词的地方', '재생 위치를 가사 줄에 맞추세요', 'Pindahkan posisi putar ke baris lirik', 'Đưa vị trí phát vào một dòng lời'],
+  who: ['人物', 'Figure', '人物', '人物', '인물', 'Tokoh', 'Nhân vật'], two: ['二人目', 'Second', '第二人', '第二人', '두 번째', 'Kedua', 'Người thứ hai'], no: ['なし', 'None', '無', '无', '없음', 'Tidak ada', 'Không'],
+  side: ['位置', 'Side', '位置', '位置', '위치', 'Sisi', 'Vị trí'], L: ['左', 'Left', '左', '左', '왼쪽', 'Kiri', 'Trái'], C: ['中央', 'Centre', '中', '中', '가운데', 'Tengah', 'Giữa'], R: ['右', 'Right', '右', '右', '오른쪽', 'Kanan', 'Phải'],
+  flip: ['左右反転', 'Mirror', '左右翻轉', '左右翻转', '좌우 반전', 'Cermin', 'Lật ngang'], front: ['文字の手前', 'In front of text', '放在字前面', '放在字前面', '글자 앞에', 'Di depan teks', 'Trước chữ'], off: ['この行は出さない', 'Hide on this line', '這句不出現', '这句不出现', '이 줄에서 숨김', 'Sembunyikan di baris ini', 'Ẩn ở dòng này'],
+  reset: ['この行を自動に戻す', 'Back to automatic', '這句恢復自動', '这句恢复自动', '이 줄을 자동으로', 'Kembali otomatis', 'Về tự động'], drag: ['プレビュー上でドラッグすると動かせます。ホイールで大きさ、ダブルクリックで元に戻ります。', 'Drag the figure in the preview to move it; wheel to scale, double-click to reset.', '在預覽畫面直接拖曳人物；滾輪調大小，連點兩下還原。', '在预览画面直接拖动人物；滚轮调大小，双击还原。', '미리보기에서 드래그해 옮기고, 휠로 크기 조절, 더블클릭으로 되돌립니다.', 'Seret tokoh di pratinjau; roda untuk ukuran, klik ganda untuk mengembalikan.', 'Kéo nhân vật trong khung xem trước; lăn chuột để đổi cỡ, nhấp đúp để đặt lại.'],
+  del: ['削除', 'Remove', '移除', '移除', '삭제', 'Hapus', 'Xóa'], missing: ['画像がありません', 'Picture missing', '找不到圖片', '找不到图片', '이미지 없음', 'Gambar hilang', 'Thiếu ảnh'],
+  bad: ['この画像は読み込めませんでした', 'This picture could not be read', '無法讀取這張圖片', '无法读取这张图片', '이 이미지를 읽을 수 없습니다', 'Gambar ini tidak dapat dibaca', 'Không đọc được ảnh này'], max: ['素材は 12 枚までです', 'Up to 12 pictures', '最多 12 張素材', '最多 12 张素材', '최대 12장까지', 'Maksimal 12 gambar', 'Tối đa 12 ảnh'],
+  whole: ['フレーズをまとめて動かす', 'Move phrases as one', '整句一起動', '整句一起动', '구절을 한 덩어리로', 'Gerakkan frasa utuh', 'Chuyển động cả cụm'], wholeS: ['一文字ずつの登場、跳ね返り、強い揺れを選びません', 'No letter-by-letter entrances, bounces or hard shakes', '不會抽到逐字出現、回彈和劇烈晃動', '不会抽到逐字出现、回弹和剧烈晃动', '한 글자씩 등장, 튕김, 강한 흔들림을 고르지 않습니다', 'Tanpa huruf satu per satu, pantulan, atau guncangan keras', 'Không hiện từng chữ, không nảy, không rung mạnh'],
+  star: ['星夜の部品を使う', 'Use Starry parts', '使用星夜零件', '使用星夜零件', '별밤 부품 사용', 'Gunakan bagian Starry', 'Dùng bộ Starry'], starS: ['長い星、太い明朝、まとまって動く文字（「★」印・約30）', 'Long stars, heavy serif, whole-phrase motion (marked ★, about 30)', '長星芒、粗明體、整句移動（「★」標記，約 30 種）', '长星芒、粗宋体、整句移动（「★」标记，约 30 种）', '긴 별, 굵은 명조, 구절 단위 움직임(★ 표시, 약 30개)', 'Bintang panjang, serif tebal, gerak frasa (bertanda ★, sekitar 30)', 'Sao dài, chữ có chân đậm, chuyển động cả cụm (dấu ★, khoảng 30)'],
+  more: ['ほかの部品セット', 'More part sets', '其他零件組', '其他零件组', '다른 부품 세트', 'Set bagian lain', 'Các bộ khác'],
+  center: ['「中央を空ける」がオンの間、人物素材は表示されません', 'Pictures are hidden while “Keep the centre free” is on', '開啟「中央留空」時不會顯示人物素材', '开启“中央留空”时不会显示人物素材', '“가운데 비우기”가 켜져 있으면 표시되지 않습니다', 'Gambar disembunyikan saat “bagian tengah kosong” aktif', 'Ảnh bị ẩn khi bật “chừa trống ở giữa”'],
+};
+const t = k => T[k][LI], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+J.castText = t;
+
+/* ---------------- page ---------------- */
+document.querySelectorAll('.themeSel').forEach(s => { const o = document.createElement('option'); o.value = 'star'; o.textContent = J.STAR_THEME; s.insertBefore(o, s.options[1] || null); });
+document.querySelectorAll('.pick-sets').forEach(b => { for (const k of ['whole', 'star']) { const l = document.createElement('label'); l.className = 'check'; l.innerHTML = `<input class="${k}-toggle" type="checkbox"><span>${t(k)}<small>${t(k + 'S')}</small></span>`; b.prepend(l); } });
+/* simple mode: the switches of the other sets fold away */
+{ const b = document.querySelector('.easy-hero .pick-sets'); if (b) { const d = document.createElement('details'); d.className = 'more-sets'; d.innerHTML = `<summary>${t('more')}</summary>`; for (const l of [...b.querySelectorAll('label.check')]) if (!l.querySelector('.whole-toggle, .star-toggle, .unify-toggle, .typeset-toggle')) d.append(l); b.append(d); } }
+const tabs = document.querySelector('.tabs'), tab = document.createElement('button'); tab.setAttribute('role', 'tab'); tab.dataset.tab = 'cast'; tab.setAttribute('aria-selected', 'false'); tab.textContent = t('tab'); tabs.insertBefore(tab, tabs.children[1]);
+const pane = document.createElement('div'); pane.className = 'tabpane'; pane.dataset.pane = 'cast'; pane.hidden = true; document.querySelector('.tabpane').after(pane);
+const easy = document.createElement('div'); easy.className = 'easy-sec cast-easy'; easy.innerHTML = `<h3>${t('tab')}</h3>`; document.querySelector('.easy-hero').after(easy);
+const seg = (id, keys) => `<div class="seg" data-seg="${id}" role="group" aria-label="${t(id === 'lside' ? 'side' : id === 'lsize' ? 'size' : id)}">${keys.map(k => `<button type="button" data-v="${k}" aria-pressed="false">${t(k)}</button>`).join('')}</div>`;
+const P = document.createElement('div'); P.className = 'cast-panel';
+P.innerHTML = `<label class="check"><input id="castOn" type="checkbox"><span>${t('use')}<small>${t('useS')}</small></span></label>
+<div id="castGrid" class="cast-grid"></div>
+<div class="row"><label class="file small">${t('add')}<input id="castFile" type="file" accept="image/png,image/webp,image/jpeg,image/avif" multiple></label><button type="button" id="castDemo" class="ghost small">${t('demo')}</button></div>
+<p class="hint">${t('note')}</p><p class="hint cast-warn" id="castWarn" hidden>${t('center')}</p>
+<div id="castMore"><label class="check"><input id="castReserve" type="checkbox"><span>${t('reserve')}</span></label>
+<div class="cast-row"><span>${t('size')}</span>${seg('size', ['auto', 'full', 'bust', 'close'])}</div><div class="cast-row"><span>${t('mix')}</span>${seg('mix', ['turn', 'duo'])}</div><div class="cast-row"><span>${t('tone')}</span>${seg('tone', ['none', 'night', 'mono'])}</div>
+${['ghost', 'halo', 'push', 'alpha'].map(k => `<label class="cast-row"><span>${t(k)}</span><input type="range" min="0" max="100" data-cast="${k}"></label>`).join('')}
+<h3>${t('line')} <span id="castLine" class="muted mono"></span></h3><p id="castNoLine" class="hint" hidden>${t('noLine')}</p>
+<div id="castLineBox"><div class="cast-row"><span>${t('who')}</span><select id="castWho"></select></div><div class="cast-row"><span>${t('two')}</span><select id="castTwo"></select></div>
+<div class="cast-row"><span>${t('side')}</span>${seg('lside', ['L', 'C', 'R'])}</div><div class="cast-row"><span>${t('size')}</span>${seg('lsize', ['full', 'bust', 'close'])}</div>
+<div class="cast-flags">${['flip', 'front', 'off'].map(k => `<label><input type="checkbox" data-line="${k}"> ${t(k)}</label>`).join('')}</div>
+<button type="button" id="castReset" class="ghost small">${t('reset')}</button><p class="hint">${t('drag')}</p></div></div>`;
+const place = () => { const to = $('app').classList.contains('is-easy') ? easy : pane; if (P.parentNode !== to) to.append(P); };
+place(); new MutationObserver(place).observe($('app'), { attributes: true, attributeFilter: ['class'] });
+
+/* ---------------- state ---------------- */
+const cast = () => S.project.cast || (S.project.cast = J.castDefault());
+const active = () => J.castActive(S.project);
+const line = () => { const L = S.plan && S.plan.lines; if (!L) return -1; const l = L.find(l => S.t >= l.start - 1e-3 && S.t < l.end); return l && !l.interlude ? l.index : -1; };
+const shotOf = li => (S.plan && S.plan.cast ? S.plan.cast.shots.find(s => s.line === li) : null) || null;
+const apply = () => { api.replan(); api.commit(); };
+function setLine(li, patch, quick) {
+  if (li < 0) return; const ov = S.project.overrides, o = Object.assign({}, ov[li]), c = J.castLineClean(Object.assign({}, o.cast, patch));
+  if (c) o.cast = c; else delete o.cast; if (Object.keys(o).length) ov[li] = o; else delete ov[li];
+  if (quick) { const s = shotOf(li); if (s) Object.assign(s, { dx: (c && c.dx) || 0, dy: (c && c.dy) || 0, k: (c && c.k) || 1 }); S.need = true; } else apply();
+}
+const newId = () => { const a = new Uint8Array(5); crypto.getRandomValues(a); return 'c' + Array.from(a, b => b.toString(36).padStart(2, '0')).join('').slice(0, 9); };
+const decode = async blob => { const u = URL.createObjectURL(blob); try { const im = new Image(); im.src = u; await im.decode(); return im; } finally { setTimeout(() => URL.revokeObjectURL(u), 2000); } };
+async function load(list) {
+  for (const i of list || []) { if (J.castArt(i.id)) continue; if (i.demo) { J.castPut(i.id, J.castDemo(i.demo)); continue; } const b = await J.loadCastFile(i.id); if (b) try { J.castPut(i.id, await decode(b)); } catch (e) {} }
+  S.need = true; drawGrid();
+}
+async function addFiles(files) {
+  const C = cast(); let n = 0;
+  for (const f of files) {
+    if (C.items.length >= J.CAST_MAX) { api.toast(t('max')); break; }
+    try { const id = newId(), art = J.castPut(id, await decode(f)); if (!art) throw 0; // the trimmed copy is what is kept
+      const b = await new Promise(r => art.cv.toBlob(r, 'image/webp', 0.92)); await J.saveCastFile(id, b || f); C.items = C.items.filter(i => !i.demo || (J.castDrop(i.id), false)); C.items.push({ id, name: f.name.replace(/\.[^.]+$/, '').slice(0, 60) }); n++; } catch (e) { api.toast(t('bad')); }
+  }
+  if (n) { C.on = true; apply(); }
+}
+J.castAddFiles = addFiles;
+/* a saved project carries its pictures, so it opens the same on another computer */
+J.castEmbed = async p => {
+  const it = p.cast && p.cast.items ? p.cast.items.filter(i => !i.demo) : []; if (!it.length) return p; const data = {};
+  for (const i of it) { const b = await J.loadCastFile(i.id); if (b) data[i.id] = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); }
+  return Object.assign({}, p, { castData: data });
+};
+J.castAdopt = async (raw, p) => {
+  const D = raw && raw.castData && typeof raw.castData === 'object' ? raw.castData : {};
+  for (const i of (p.cast && p.cast.items) || []) { const u = D[i.id]; if (typeof u !== 'string' || !/^data:image\/(png|webp|jpeg|avif);base64,[A-Za-z0-9+/=]+$/.test(u) || u.length > 4e7) continue; const [h, b] = u.split(','), bin = atob(b), a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); J.castDrop(i.id); await J.saveCastFile(i.id, new Blob([a], { type: h.slice(5, -7) })); }
+  await load(p.cast && p.cast.items);
+};
+J.castForget = async p => { for (const i of (p && p.cast && p.cast.items) || []) { J.castDrop(i.id); if (!i.demo) await J.dropCastFile(i.id); } };
+/* first visit: show what the editor does, with stand-in figures and the 星夜 theme */
+J.castStarter = p => {
+  let s = 20261226; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  p.star = true; p.whole = true; Object.assign(p, J.omakase(p, rnd, 'star'), { themeId: 'star', style: 'starblue', star: true, whole: true });
+  p.cast = Object.assign(J.castDefault(), { on: true, items: [{ id: 'demo1', name: 'A', demo: 1 }, { id: 'demo2', name: 'B', demo: 2 }] }); return p;
+};
+
+/* ---------------- controls ---------------- */
+let gridKey = '';
+function drawGrid() {
+  const C = S.project && S.project.cast, items = (C && C.items) || [], key = items.map(i => i.id + i.name + !!J.castArt(i.id)).join('|'); if (key === gridKey) return; gridKey = key;
+  const g = $('castGrid'); g.innerHTML = '';
+  for (const i of items) {
+    const a = J.castArt(i.id), d = document.createElement('figure'), c = document.createElement('canvas'); c.width = 120; c.height = 120;
+    if (a) { const k = Math.max(120 / a.w, 120 / a.h) * (a.h > a.w ? 1 : 0.95), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(a.cv, (120 - a.w * k) / 2, a.h > a.w ? 2 : (120 - a.h * k) / 2, a.w * k, a.h * k); }
+    d.append(c); d.insertAdjacentHTML('beforeend', `<figcaption title="${esc(i.name)}">${a ? esc(i.name) : t('missing')}</figcaption><button type="button" class="ghost small" aria-label="${t('del')} ${esc(i.name)}" title="${t('del')}">✕</button>`);
+    d.querySelector('button').addEventListener('click', async () => { api.remember(); C.items = C.items.filter(q => q.id !== i.id); apply(); }); g.append(d);
+  }
+}
+const press = (id, v) => P.querySelectorAll(`[data-seg="${id}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+J.castSync = () => {
+  if (!S.project) return; const C = S.project.cast || J.castDefault(), li = line(), s = shotOf(li), o = (S.project.overrides[li] || {}).cast || {};
+  $('castOn').checked = !!C.on; $('castMore').hidden = !(C.on && C.items.length); $('castReserve').checked = C.reserve !== false; $('castWarn').hidden = !(S.project.centerFree && C.on);
+  press('size', C.size); press('mix', C.mix); press('tone', C.tone); P.querySelectorAll('[data-cast]').forEach(e => { if (document.activeElement !== e) e.value = Math.round((C[e.dataset.cast] ?? 0.5) * 100); });
+  const ln = li >= 0 ? S.plan.lines[li] : null; $('castLine').textContent = ln ? String(li + 1).padStart(2, '0') + ' ' + ln.text.slice(0, 14) : ''; $('castNoLine').hidden = !!ln; $('castLineBox').hidden = !ln;
+  const opt = (v, n) => `<option value="${esc(v)}">${esc(n)}</option>`, ids = C.items.map(i => opt(i.id, i.name)).join('');
+  $('castWho').innerHTML = opt('', t('auto')) + ids; $('castWho').value = o.who || ''; $('castTwo').innerHTML = opt('', t('auto')) + opt('-', t('no')) + ids; $('castTwo').value = o.two || '';
+  press('lside', s ? s.side : o.side); press('lsize', s ? s.size : o.size); P.querySelectorAll('[data-line]').forEach(e => { e.checked = !!o[e.dataset.line]; }); $('castReset').disabled = !Object.keys(o).length;
+  drawGrid(); if (C.items.some(i => !J.castArt(i.id)) && !load.busy) { load.busy = true; load(C.items).finally(() => { setTimeout(() => { load.busy = false; }, 1500); }); }
+};
+$('castOn').addEventListener('change', e => { api.remember(); const C = cast(); C.on = e.target.checked; if (C.on && !C.items.length) demo(); else apply(); });
+$('castReserve').addEventListener('change', e => { api.remember(); cast().reserve = e.target.checked; apply(); });
+$('castFile').addEventListener('change', async e => { api.remember(); await addFiles([...e.target.files]); e.target.value = ''; });
+const demo = () => { const C = cast(); for (const n of [1, 2]) if (!C.items.some(i => i.id === 'demo' + n) && C.items.length < J.CAST_MAX) { C.items.push({ id: 'demo' + n, name: n === 1 ? 'A' : 'B', demo: n }); J.castPut('demo' + n, J.castDemo(n)); } C.on = true; apply(); };
+$('castDemo').addEventListener('click', () => { api.remember(); demo(); });
+P.querySelectorAll('[data-seg] button').forEach(b => b.addEventListener('click', () => { api.remember(); const id = b.closest('[data-seg]').dataset.seg, v = b.dataset.v; if (id === 'lside' || id === 'lsize') setLine(line(), { [id.slice(1)]: v }); else { cast()[id] = v; apply(); } }));
+P.querySelectorAll('[data-cast]').forEach(e => { e.addEventListener('pointerdown', () => api.remember()); e.addEventListener('input', () => { const C = cast(), k = e.dataset.cast; C[k] = e.value / 100; if (S.plan.cast) S.plan.cast.look[k] = C[k]; S.need = true; }); e.addEventListener('change', apply); });
+P.querySelectorAll('[data-line]').forEach(e => e.addEventListener('change', () => { api.remember(); setLine(line(), { [e.dataset.line]: e.checked || undefined }); }));
+$('castWho').addEventListener('change', e => { api.remember(); setLine(line(), { who: e.target.value || undefined }); }); $('castTwo').addEventListener('change', e => { api.remember(); setLine(line(), { two: e.target.value || undefined }); });
+$('castReset').addEventListener('click', () => { api.remember(); const o = S.project.overrides[line()]; if (o) { delete o.cast; if (!Object.keys(o).length) delete S.project.overrides[line()]; } apply(); });
+
+/* ---------------- the figure on the preview: drag, wheel, double-click ---------------- */
+const view = $('view');
+const at = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * S.plan.W, (e.clientY - r.top) / r.height * S.plan.H]; };
+function hit(e) {
+  if (!S.plan || !active() || S.exporting || S.tap) return null; const s = J.castShotAt(S.plan, S.t); if (!s) return null; const [x, y] = at(e);
+  for (const [id, b] of [[s.who, false], [s.two, true]]) { const a = id && J.castArt(id); if (!a) continue; const p = J.castPose(s, a, S.plan.W, S.plan.H, b); if (x > p.x - p.w / 2 && x < p.x + p.w / 2 && y > p.y && y < p.y + p.h) return s; }
+  return null;
+}
+let drag = null, wheelT = 0;
+view.addEventListener('pointerdown', e => { const s = e.button === 0 && hit(e); if (!s) return; e.preventDefault(); api.remember(); drag = { s, p: at(e), dx: s.dx, dy: s.dy, moved: false }; view.setPointerCapture(e.pointerId); });
+view.addEventListener('pointermove', e => { if (!drag) { if (e.pointerType === 'mouse') view.style.cursor = hit(e) ? 'grab' : ''; return; } const [x, y] = at(e), dx = (x - drag.p[0]) / S.plan.W, dy = (y - drag.p[1]) / S.plan.H; if (!drag.moved && Math.hypot(dx, dy) < 0.004) return; drag.moved = true; view.style.cursor = 'grabbing'; setLine(drag.s.line, { dx: +(drag.dx + dx).toFixed(4), dy: +(drag.dy + dy).toFixed(4) }, true); });
+const drop = () => { if (!drag) return; const m = drag.moved; drag = null; view.style.cursor = ''; if (m) apply(); }; view.addEventListener('pointerup', drop); view.addEventListener('pointercancel', drop);
+view.addEventListener('wheel', e => { const s = hit(e); if (!s || S.playing) return; e.preventDefault(); if (!wheelT) api.remember(); setLine(s.line, { k: +J.clamp(s.k * Math.exp(-e.deltaY * 0.0012), 0.3, 3).toFixed(3) }, true); clearTimeout(wheelT); wheelT = setTimeout(() => { wheelT = 0; apply(); }, 350); }, { passive: false });
+view.addEventListener('dblclick', e => { const s = hit(e); if (!s) return; api.remember(); setLine(s.line, { dx: undefined, dy: undefined, k: undefined }); });
+
+/* ---------------- timeline lane: one block per shot ---------------- */
+J.castLane = (x, { X, w, y, h, dpr }) => {
+  const C = S.plan.cast; if (!C) return; const col = ['#8c99ff', '#b07cff', '#6fd0ff', '#ff9ad5', '#9be0b0', '#ffd28a'], ids = S.project.cast.items.map(i => i.id), cur = J.castShotAt(S.plan, S.t);
+  x.save(); x.font = `${9.5 * dpr}px sans-serif`;
+  for (const s of C.shots) { const a = X(s.start), b = X(s.end); if (b < 0 || a > w) continue; const c = col[Math.max(0, ids.indexOf(s.who)) % col.length], W = Math.max(1, b - a - dpr);
+    x.globalAlpha = s === cur ? 0.95 : 0.5; x.fillStyle = c; x.fillRect(a, y, W, h); if (s.two) { x.fillStyle = col[Math.max(0, ids.indexOf(s.two)) % col.length]; x.fillRect(a, y + h / 2, W, h / 2); }
+    if (W > 40 * dpr) { x.globalAlpha = 1; x.fillStyle = '#07070f'; x.save(); x.beginPath(); x.rect(a, y, W - 2 * dpr, h); x.clip(); x.fillText((s.side === 'L' ? '◧ ' : s.side === 'R' ? '◨ ' : '▣ ') + ((S.project.cast.items.find(i => i.id === s.who) || {}).name || ''), a + 4 * dpr, y + h * 0.74); x.restore(); } }
+  x.restore();
+};
 })();
 
 </script>

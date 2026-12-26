@@ -15,7 +15,7 @@ global.OffscreenCanvas = function () { return el(); };
 global.Path2D = function () { return new Proxy({}, { get: () => noop }); };
 global.DOMMatrix = function () { return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }; };
 global.requestAnimationFrame = noop;
-for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(f => f.endsWith('.js') && f !== '12_ui.js').sort())
+for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(f => f.endsWith('.js') && !f.startsWith('12')).sort())
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'), { filename: f });
 const JJ = global.J;
 

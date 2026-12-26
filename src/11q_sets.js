@@ -18,6 +18,8 @@
       part set AND to 追加分2: its entries are picked only when both
       switches are on. 和風 entries of 追加分2 carry wa: true as usual.
       With 追加分2 off, random picks are exactly what they were before.
+   5) 星夜 (star, off by default; src/11p_star.js): long stars, heavy mincho,
+      whole-phrase motion. The 星夜 theme turns it on.
    Pack authors: packs not listed in J.BASE_PACKS count as 追加分;
    add Japanese-motif keys to J.WA (or set `wa: true` on the def).
    ============================================================ */
@@ -35,7 +37,7 @@ J.WA = {
   treat: ['monoGrid'],
   style: ['sakura', 'sumi'],
 };
-J.SETS = { horror: { on: false }, typo: { on: true }, kinetic: { on: true }, extra2: { on: false } };   // on = default (UI labels live in 12_ui.js)
+J.SETS = { horror: { on: false }, typo: { on: true }, kinetic: { on: true }, extra2: { on: false }, star: { on: false } };   // on = default (UI labels live in 12_ui.js)
 J.SET_ORDER = Object.keys(J.SETS);
 /* is this part set switched on in the project? (old projects without the flag get the default) */
 J.setOn = (project, set) => { const v = project && project[set]; return typeof v === 'boolean' ? v : !!(J.SETS[set] && J.SETS[set].on); };

@@ -48,6 +48,8 @@ J.THEMES = {
   wa:      { name: '和風', moods: ['calm', 'emotional', 'editorial'], wa: true },
   horror:  { name: 'ホラー', moods: ['horror'], set: 'horror' },
   pop:     { name: 'ポップ', moods: ['pop'] },
+  // only: groups that draw from the theme's own parts alone, so the piece keeps one look and one way of moving
+  star:    { name: '星夜', moods: ['graphic', 'emotional', 'calm'], set: 'star', whole: true, only: ['layout', 'enter', 'exit', 'hold', 'bg', 'cam', 'trans', 'treat', 'fx', 'decor'], fx: { glitch: [0.05, 0.25], chroma: [0.1, 0.35], decor: [0.35, 0.6], texture: [0.3, 0.5], bgSwitch: [0.15, 0.35] }, koma: [0], fonts: false, also: { layout: ['center', 'vcols', 'columnsBig', 'mixed'] } },
   ballad:  { name: 'バラード', moods: ['calm', 'emotional'], koma: [0, 0, 12] },
 };
 J.THEME_ORDER = Object.keys(J.THEMES);
@@ -56,6 +58,7 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
   const T = themeId && J.THEMES[themeId] ? J.THEMES[themeId] : null;
   const switches = {};
   if (T && T.set) switches[T.set] = true;
+  if (T && T.whole) switches.whole = true;
   if (T && T.wa) { switches.wa = true; switches.extra = true; }     // most 和風 parts belong to 追加分
   if (T) project = Object.assign({}, project, switches);
   const themePart = d => !!(T && d && ((T.set && d.set === T.set) || (T.wa && d.wa)));
@@ -73,12 +76,12 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
   const okStyle = k => J.STYLES[k] && (!J.randomOk || J.randomOk(project, 'style', k)) && moodSetOk(J.STYLES[k]);
   const moodStyles = [...new Set([...(M.styles || []), ...J.STYLE_ORDER.filter(k => (J.STYLES[k].moods || []).includes(mood))])].filter(okStyle);
   let pool = (moodStyles.length && rnd() < 0.72 ? moodStyles : J.STYLE_ORDER.filter(okStyle)).filter(k => k !== project.style);
-  if (T) { const ts = J.STYLE_ORDER.filter(k => okStyle(k) && themePart(J.STYLES[k]) && k !== project.style); if (ts.length && rnd() < 0.8) pool = ts; }
+  if (T) { const ts = J.STYLE_ORDER.filter(k => okStyle(k) && themePart(J.STYLES[k]) && k !== project.style); if (ts.length && (T.only || rnd() < 0.8)) pool = ts; }
   if (!pool.length) pool = J.STYLE_ORDER.filter(k => k !== project.style && okStyle(k));
   if (!pool.length) pool = J.STYLE_ORDER.filter(k => k !== project.style);
   const style = pick(pool);
   const fx = Object.assign({}, project.fx);
-  for (const k of Object.keys(M.fx)) fx[k] = range(M.fx[k]);
+  for (const k of Object.keys(M.fx)) fx[k] = range(T && T.fx && T.fx[k] ? T.fx[k] : M.fx[k]);
   fx.koma = pick(T && T.koma ? T.koma : { horror: [12, 8, 0], glitch: [12, 12, 8], pop: [12, 12, 8, 0], calm: [0, 0, 12], editorial: [0, 12], emotional: [12, 0], graphic: [12, 12, 0] }[mood] || [12, 8, 0]);
   fx.onTwos = fx.koma > 0; fx.flash = rnd() < 0.65; fx.hud = pick(['auto', 'auto', 'on', 'off']);
   // technique subset per group: everything tagged with the mood (plus the mood's hand-picked core items),
@@ -94,9 +97,10 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
     // entries of a set tied to another mood are switched off explicitly (a missing key would count as enabled)
     for (const k of J.order(g)) if (!moodSetOk(J.registry(g)[k])) on[k] = false;
     for (const k of order) on[k] = prefer ? (prefer.has(k) || rnd() < (M.sprinkle || 0.22)) : rnd() < 0.8;
+    if (T && T.only && T.only.includes(g)) for (const k of order) on[k] = themePart(J.registry(g)[k]) || !!(T.also && T.also[g] && T.also[g].includes(k));
     const offs = order.filter(k => !on[k]);
     let n = order.length - offs.length;
-    while (n < Math.min(MIN[g] || 3, order.length) && offs.length) { const k = offs.splice(Math.floor(rnd() * offs.length), 1)[0]; on[k] = true; n++; }
+    while (n < (T && T.only && T.only.includes(g) ? 0 : Math.min(MIN[g] || 3, order.length)) && offs.length) { const k = offs.splice(Math.floor(rnd() * offs.length), 1)[0]; on[k] = true; n++; }
     enabled[g] = on;
   }
   enabled.enter.cut = true; enabled.exit.cut = true;
@@ -106,21 +110,21 @@ J.omakase = (project, rnd = Math.random, themeId = null) => {
   for (const k of (M.noHold || [])) if (enabled.hold[k] !== undefined) enabled.hold[k] = false;
   enabled.hold.still = true;
   // fonts: sometimes swap the headline / mincho faces for another catalogue face
-  const fonts = {};
+  const fonts = {}, swap = !T || T.fonts !== false;
   const faces = Object.entries(J.FONTS).filter(([k, f]) => !f.user && !['mono', 'pixel'].includes(f.kind) && (!J.randomOk || J.randomOk(project, 'font', k)));
-  if (rnd() < 0.4) fonts.display = pick(faces.filter(([k, f]) => f.weight >= 700 || f.kind === 'display' || f.kind === 'round'))[0];
-  if (rnd() < 0.3) fonts.serif = pick(faces.filter(([k, f]) => f.kind === 'mincho' || f.kind === 'brush'))[0];
+  if (swap && rnd() < 0.4) fonts.display = pick(faces.filter(([k, f]) => f.weight >= 700 || f.kind === 'display' || f.kind === 'round'))[0];
+  if (swap && rnd() < 0.3) fonts.serif = pick(faces.filter(([k, f]) => f.kind === 'mincho' || f.kind === 'brush'))[0];
   if (mood === 'chaos' && rnd() < 0.2) fonts.display = 'dot';
   // colours: style palette most of the time, a fresh accent / ghost pair otherwise
   const colors = Object.assign({}, project.colors, { enabled: false, accentOn: false });
-  if (rnd() < 0.38) {
+  if (swap && rnd() < 0.38) {
     const bg = J.STYLES[style].schemes[0].bg;
     Object.assign(colors, J.randomPalette(bg, rnd), { accentOn: true });
     delete colors.mode;
   }
   // keep locked lines, drop other per-line picks
   const overrides = {};
-  for (const [i, o] of Object.entries(project.overrides || {})) if (o.lock) overrides[i] = o; else if (o.cutTime) overrides[i] = { cutTime: o.cutTime };   // cut times are timing, not the look
+  for (const [i, o] of Object.entries(project.overrides || {})) if (o.lock) overrides[i] = o; else if (o.cutTime || o.cast) overrides[i] = Object.assign({}, o.cutTime ? { cutTime: o.cutTime } : null, o.cast ? { cast: o.cast } : null);   // cut times are timing, not the look
   return Object.assign({ mood, style, fx, enabled, fonts, colors, overrides, seed: Math.floor(rnd() * 1e9) }, switches);
 };
 })();
