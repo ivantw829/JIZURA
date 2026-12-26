@@ -58,6 +58,8 @@ J.layersPlan = project => {
   return moved ? { order: L.order.slice(), st: L.st, items: Object.fromEntries(L.items.map(i => [i.id, i])) } : null;
 };
 
+J.layersEnd = (L, d) => Object.values(L.items).reduce((m, i) => (i.type === 'media' && i.kind === 'video' && !i.hide ? Math.max(m, i.t1) : m), d);
+
 /* ---------------- 變形 ---------------- */
 J.tfMatrix = (q, W, H) => { const m = new DOMMatrix(); if (!q) return m; m.translateSelf(W / 2 + (q.x || 0) * W, H / 2 + (q.y || 0) * H); if (q.r) m.rotateSelf(q.r); const k = q.k ?? 1; m.scaleSelf(k, k); m.translateSelf(-W / 2, -H / 2); return m; };
 /* 把 E（畫面座標）套在目前的座標系之外 */

@@ -695,7 +695,7 @@ dialog.outdlg { width: min(560px, calc(100vw - 24px)); }
 </div>
 <div id="app">
   <header class="bar">
-    <div class="brand"><span class="mark" aria-hidden="true">字面</span><span class="word">JIZURA</span><span class="tag">lyric motion engine</span><span class="ver">v0.16.0</span></div>
+    <div class="brand"><span class="mark" aria-hidden="true">字面</span><span class="word">JIZURA</span><span class="tag">lyric motion engine</span><span class="ver">v0.16.1</span></div>
     <div class="proj">
       <input id="songTitle" type="text" placeholder="歌名（顯示在標題卡與 HUD）" aria-label="歌名">
       <input id="songArtist" type="text" placeholder="演唱者" aria-label="演唱者">
@@ -879,13 +879,13 @@ dialog.outdlg { width: min(560px, calc(100vw - 24px)); }
             </div>
             <div class="row wrap ref-opts" hidden style="gap:8px;margin-top:6px">
               <label class="row" style="gap:4px"><input type="checkbox" class="ref-show" checked> 顯示</label>
-              <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（微光疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
-              <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不微光度"></label>
+              <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（透明疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
+              <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不透明度"></label>
             </div>
           </div>
           <div class="rng-row"><span class="rng-lab">輸出範圍</span><select class="rngFrom" aria-label="輸出範圍的第一行"></select><span class="muted">〜</span><select class="rngTo" aria-label="輸出範圍的最後一行"></select><span class="rngInfo muted mono"></span></div>
           <div class="outbtns"><button id="eMP4" class="primary">輸出 MP4</button><button id="eMP4File" class="ghost mp4file" hidden title="先選擇要儲存的檔案，直接寫入該檔案。長歌曲或 1080p 以上因瀏覽器記憶體不足而失敗時使用（Chrome / Edge）">大型影片用（直接存成檔案）</button><button id="eLRC" class="ghost" title="輸出附有每行開始時間的歌詞（.lrc）。選擇了輸出範圍時，只輸出那些行，時間從影片開頭算起">輸出 LRC</button></div>
-          <div class="outbtns out-png"><button id="ePNG" class="ghost">PNG 序列圖（ZIP）</button><button id="ePNGA" class="ghost">微光 PNG（ZIP，無背景）</button><button id="ePNGL" class="ghost" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為微光 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">微光 PNG 前景／後景（ZIP）</button></div>
+          <div class="outbtns out-png"><button id="ePNG" class="ghost">PNG 序列圖（ZIP）</button><button id="ePNGA" class="ghost">透明 PNG（ZIP，無背景）</button><button id="ePNGL" class="ghost" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為透明 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">透明 PNG 前景／後景（ZIP）</button></div>
           <button class="terms-open linkish">關於輸出影片的權利</button>
           <div class="exp-box" hidden>
             <button class="exp-share primary" hidden>分享並儲存</button>
@@ -977,8 +977,8 @@ dialog.outdlg { width: min(560px, calc(100vw - 24px)); }
           </div>
           <div class="row wrap ref-opts" hidden style="gap:8px;margin-top:6px">
             <label class="row" style="gap:4px"><input type="checkbox" class="ref-show" checked> 顯示</label>
-            <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（微光疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
-            <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不微光度"></label>
+            <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（透明疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
+            <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不透明度"></label>
           </div>
         </div>
         <div class="fields" style="margin-top:10px">
@@ -993,9 +993,9 @@ dialog.outdlg { width: min(560px, calc(100vw - 24px)); }
           <button id="btnMOV">透明 MOV（保留透明背景）</button><button id="btnMOVT">只輸出歌詞的透明 MOV</button><button id="btnMP4" class="primary">輸出 MP4</button>
           <button id="btnMP4File" class="mp4file" hidden title="先選擇要儲存的檔案，直接寫入該檔案。長歌曲或 1080p 以上因瀏覽器記憶體不足而失敗時使用（Chrome / Edge）">MP4（大型影片用，直接存成檔案）</button>
           <button id="btnPNG">PNG 序列圖（ZIP）</button>
-          <button id="btnPNGA">微光 PNG（ZIP，無背景）</button>
+          <button id="btnPNGA">透明 PNG（ZIP，無背景）</button>
           <button id="btnLRC" title="輸出附有每行開始時間的歌詞（.lrc）。選擇了輸出範圍時，只輸出那些行，時間從影片開頭算起">歌詞（LRC）</button>
-          <button id="btnPNGL" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為微光 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">微光 PNG 前景／後景（ZIP）</button>
+          <button id="btnPNGL" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為透明 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">透明 PNG 前景／後景（ZIP）</button>
         </div>
         <div class="exp-box" hidden style="margin-top:12px">
           <button class="exp-share primary" hidden>分享並儲存</button>
@@ -4086,7 +4086,7 @@ J.plan = (project, audio) => {
   if (project.whole && J.wholeOk) for (const g of ['enter', 'exit', 'hold', 'cam']) for (const k of J.order(g)) if (en[g][k] && !J.wholeOk(g, k)) en[g][k] = false;
   if (zones && en.bg) en.bg.bigChar = false;               // the one background that draws the lyric itself (big, centred)
   const plan = {
-    version: 1, generator: 'JIZURA', appVersion: '0.16.0', title, artist, W, H, fps: project.fps || 24,
+    version: 1, generator: 'JIZURA', appVersion: '0.16.1', title, artist, W, H, fps: project.fps || 24,
     duration: tm.duration, styleKey: project.style, style: st, fx, seed: project.seed,
     lines: [], cuts: [], events: [], beats: audio && audio.beats ? audio.beats.slice() : [],
     hud: fx.hud === 'on' ? true : fx.hud === 'off' ? false : !!st.hud,
@@ -4518,6 +4518,9 @@ J.plan = (project, audio) => {
   { const n = {}; plan.cuts.forEach(c => { c.k = n[c.line] = (n[c.line] ?? -1) + 1; const o = (project.overrides || {})[c.line < 0 ? 'title' : c.line]; if (o && o.el && Object.keys(o.el).length) c.el = o.el; }); }
   plan.textColor = (project.colors && project.colors.allFg && !plan.keyBg && project.colors.allFg) || null;
   if (J.layersPlan) plan.layers = J.layersPlan(project);
+  // 影片圖層比歌詞長時，整首跟著延長到影片播完；有匯入歌曲時以歌曲長度為準
+  plan.baseDuration = plan.duration; plan.fitVideo = !(audio && audio.duration);
+  if (plan.layers && plan.fitVideo) plan.duration = J.layersEnd(plan.layers, plan.duration);
   if (project.whole) plan.events = plan.events.filter(e => e.type !== 'shake');
   plan.events.sort((a, b) => a.t - b.t);
   plan.energy = audio && audio.energy ? audio.energy : null;
@@ -5955,6 +5958,8 @@ J.layersPlan = project => {
   const moved = L.order.join() !== BASE.join() || L.items.length || Object.values(L.st).some(q => q.hide || !plain(q));
   return moved ? { order: L.order.slice(), st: L.st, items: Object.fromEntries(L.items.map(i => [i.id, i])) } : null;
 };
+
+J.layersEnd = (L, d) => Object.values(L.items).reduce((m, i) => (i.type === 'media' && i.kind === 'video' && !i.hide ? Math.max(m, i.t1) : m), d);
 
 /* ---------------- 變形 ---------------- */
 J.tfMatrix = (q, W, H) => { const m = new DOMMatrix(); if (!q) return m; m.translateSelf(W / 2 + (q.x || 0) * W, H / 2 + (q.y || 0) * H); if (q.r) m.rotateSelf(q.r); const k = q.k ?? 1; m.scaleSelf(k, k); m.translateSelf(-W / 2, -H / 2); return m; };
@@ -62258,7 +62263,7 @@ function bind() {
   const openTerms = () => { if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
   document.querySelectorAll('.terms-open').forEach(b => b.addEventListener('click', openTerms));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close ? dlg.close() : dlg.removeAttribute('open'); });   // click on the backdrop
-  $('btnSave').addEventListener('click', async () => { const p = Object.assign({}, S.project, { appVersion: '0.16.0' }); J.saveFile(baseName() + '.jizura.json', JSON.stringify(await J.editor.embed(await J.castEmbed(p)), null, 1)); });
+  $('btnSave').addEventListener('click', async () => { const p = Object.assign({}, S.project, { appVersion: '0.16.1' }); J.saveFile(baseName() + '.jizura.json', JSON.stringify(await J.editor.embed(await J.castEmbed(p)), null, 1)); });
   $('btnAE').addEventListener('click', () => J.saveFile(baseName() + rangeSuffix() + '_ae.json', JSON.stringify(J.planForAE(S.plan, S.project, exportRange()), null, 1)));
   audioNameDefault = $('audioName').textContent;
   $('btnClearLyrics').addEventListener('click', clearLyrics);
@@ -62403,6 +62408,8 @@ function tourShow(i) {
   el.querySelector('.tour-prev').disabled = i === 0;
   el.querySelector('.tour-next').textContent = i === n - 1 ? '開始' : '下一步';
   if (tg && tg.scrollIntoView) tg.scrollIntoView({ block: 'center', behavior: 'auto' });
+  const stage = document.querySelector('.col-stage');     // 窄視窗的預覽固定在上方，捲到它下面才不會被蓋住
+  if (tg && stage && !stage.contains(tg) && getComputedStyle(stage).position === 'sticky') { const s = stage.getBoundingClientRect(), r = tg.getBoundingClientRect(); if (r.top < s.bottom + 10 && r.bottom > s.top && !tg.closest('.bar')) window.scrollBy(0, r.top - s.bottom - 10); }
   requestAnimationFrame(() => tourPlace(tg));
   el.querySelector('.tour-next').focus();
 }
@@ -62742,7 +62749,7 @@ function patch(s, p, quick) {
 }
 /* 拖曳中：只更新畫面，不重排 */
 function light() { for (const c of S.plan.cuts) { const o = P().overrides[ovKey(c.line)]; if (o && o.el) c.el = o.el; else delete c.el; } S.plan.layers = J.layersPlan(P()); S.need = true; }
-function done() { light(); api.autosave(); render(); }
+function done() { light(); const p = S.plan, d = p.baseDuration; if (p.fitVideo && d && Math.abs((p.layers ? J.layersEnd(p.layers, d) : d) - p.duration) > 1e-3) api.replan(); api.autosave(); render(); }
 const redo = () => { api.replan(); render(); };
 
 /* ================= 外框 ================= */
@@ -62861,8 +62868,8 @@ const span = () => { const t = Math.max(0, +S.t.toFixed(2)); return t; };
 async function addMedia(files) {
   for (const f of files) {
     if (!J.isMediaFile(f)) { api.toast('不支援「' + f.name + '」這種檔案'); continue; } const id = 'm' + newId().slice(1).toLowerCase(); api.toast('讀取中：' + f.name); await new Promise(r => setTimeout(r, 30));
-    try { api.unMark(); const m = await J.mediaLoad(id, f), t0 = m.kind === 'video' ? span() : 0, D = S.plan.duration; const kept = await J.saveMediaFile(id, f);
-      addItem({ type: 'media', media: id, kind: m.kind, name: f.name.replace(/\.[^.]+$/, ''), t0, t1: m.kind === 'video' ? +Math.min(Math.max(D, t0 + 1), t0 + m.dur).toFixed(2) : +D.toFixed(2), off: 0, loop: true });
+    try { api.unMark(); const m = await J.mediaLoad(id, f), D = S.plan.duration, long = m.kind === 'video' && m.dur >= D * 0.5, t0 = m.kind === 'video' && !long ? span() : 0; const kept = await J.saveMediaFile(id, f);
+      addItem({ type: 'media', media: id, kind: m.kind, name: f.name.replace(/\.[^.]+$/, ''), t0, t1: m.kind === 'video' ? +(S.plan.fitVideo ? t0 + m.dur : Math.min(Math.max(D, t0 + 1), t0 + m.dur)).toFixed(2) : +D.toFixed(2), off: 0, loop: true });
       api.toast(kept ? '已加入「' + f.name + '」' : '已加入「' + f.name + '」，但檔案太大，重新整理後要再選一次'); } catch (e) { alertBox(f.name, e.message); }
   }
 }

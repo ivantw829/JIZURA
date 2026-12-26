@@ -2452,6 +2452,8 @@ function tourShow(i) {
   el.querySelector('.tour-prev').disabled = i === 0;
   el.querySelector('.tour-next').textContent = i === n - 1 ? '開始' : '下一步';
   if (tg && tg.scrollIntoView) tg.scrollIntoView({ block: 'center', behavior: 'auto' });
+  const stage = document.querySelector('.col-stage');     // 窄視窗的預覽固定在上方，捲到它下面才不會被蓋住
+  if (tg && stage && !stage.contains(tg) && getComputedStyle(stage).position === 'sticky') { const s = stage.getBoundingClientRect(), r = tg.getBoundingClientRect(); if (r.top < s.bottom + 10 && r.bottom > s.top && !tg.closest('.bar')) window.scrollBy(0, r.top - s.bottom - 10); }
   requestAnimationFrame(() => tourPlace(tg));
   el.querySelector('.tour-next').focus();
 }

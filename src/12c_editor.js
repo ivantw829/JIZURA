@@ -113,7 +113,7 @@ function patch(s, p, quick) {
 }
 /* 拖曳中：只更新畫面，不重排 */
 function light() { for (const c of S.plan.cuts) { const o = P().overrides[ovKey(c.line)]; if (o && o.el) c.el = o.el; else delete c.el; } S.plan.layers = J.layersPlan(P()); S.need = true; }
-function done() { light(); api.autosave(); render(); }
+function done() { light(); const p = S.plan, d = p.baseDuration; if (p.fitVideo && d && Math.abs((p.layers ? J.layersEnd(p.layers, d) : d) - p.duration) > 1e-3) api.replan(); api.autosave(); render(); }
 const redo = () => { api.replan(); render(); };
 
 /* ================= 外框 ================= */
@@ -232,8 +232,8 @@ const span = () => { const t = Math.max(0, +S.t.toFixed(2)); return t; };
 async function addMedia(files) {
   for (const f of files) {
     if (!J.isMediaFile(f)) { api.toast('不支援「' + f.name + '」這種檔案'); continue; } const id = 'm' + newId().slice(1).toLowerCase(); api.toast('讀取中：' + f.name); await new Promise(r => setTimeout(r, 30));
-    try { api.unMark(); const m = await J.mediaLoad(id, f), t0 = m.kind === 'video' ? span() : 0, D = S.plan.duration; const kept = await J.saveMediaFile(id, f);
-      addItem({ type: 'media', media: id, kind: m.kind, name: f.name.replace(/\.[^.]+$/, ''), t0, t1: m.kind === 'video' ? +Math.min(Math.max(D, t0 + 1), t0 + m.dur).toFixed(2) : +D.toFixed(2), off: 0, loop: true });
+    try { api.unMark(); const m = await J.mediaLoad(id, f), D = S.plan.duration, long = m.kind === 'video' && m.dur >= D * 0.5, t0 = m.kind === 'video' && !long ? span() : 0; const kept = await J.saveMediaFile(id, f);
+      addItem({ type: 'media', media: id, kind: m.kind, name: f.name.replace(/\.[^.]+$/, ''), t0, t1: m.kind === 'video' ? +(S.plan.fitVideo ? t0 + m.dur : Math.min(Math.max(D, t0 + 1), t0 + m.dur)).toFixed(2) : +D.toFixed(2), off: 0, loop: true });
       api.toast(kept ? '已加入「' + f.name + '」' : '已加入「' + f.name + '」，但檔案太大，重新整理後要再選一次'); } catch (e) { alertBox(f.name, e.message); }
   }
 }

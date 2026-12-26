@@ -193,13 +193,13 @@
             </div>
             <div class="row wrap ref-opts" hidden style="gap:8px;margin-top:6px">
               <label class="row" style="gap:4px"><input type="checkbox" class="ref-show" checked> 顯示</label>
-              <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（微光疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
-              <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不微光度"></label>
+              <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（透明疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
+              <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不透明度"></label>
             </div>
           </div>
           <div class="rng-row"><span class="rng-lab">輸出範圍</span><select class="rngFrom" aria-label="輸出範圍的第一行"></select><span class="muted">〜</span><select class="rngTo" aria-label="輸出範圍的最後一行"></select><span class="rngInfo muted mono"></span></div>
           <div class="outbtns"><button id="eMP4" class="primary">輸出 MP4</button><button id="eMP4File" class="ghost mp4file" hidden title="先選擇要儲存的檔案，直接寫入該檔案。長歌曲或 1080p 以上因瀏覽器記憶體不足而失敗時使用（Chrome / Edge）">大型影片用（直接存成檔案）</button><button id="eLRC" class="ghost" title="輸出附有每行開始時間的歌詞（.lrc）。選擇了輸出範圍時，只輸出那些行，時間從影片開頭算起">輸出 LRC</button></div>
-          <div class="outbtns out-png"><button id="ePNG" class="ghost">PNG 序列圖（ZIP）</button><button id="ePNGA" class="ghost">微光 PNG（ZIP，無背景）</button><button id="ePNGL" class="ghost" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為微光 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">微光 PNG 前景／後景（ZIP）</button></div>
+          <div class="outbtns out-png"><button id="ePNG" class="ghost">PNG 序列圖（ZIP）</button><button id="ePNGA" class="ghost">透明 PNG（ZIP，無背景）</button><button id="ePNGL" class="ghost" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為透明 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">透明 PNG 前景／後景（ZIP）</button></div>
           <button class="terms-open linkish">關於輸出影片的權利</button>
           <div class="exp-box" hidden>
             <button class="exp-share primary" hidden>分享並儲存</button>
@@ -291,8 +291,8 @@
           </div>
           <div class="row wrap ref-opts" hidden style="gap:8px;margin-top:6px">
             <label class="row" style="gap:4px"><input type="checkbox" class="ref-show" checked> 顯示</label>
-            <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（微光疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
-            <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不微光度"></label>
+            <select class="ref-mode" aria-label="參考圖疊放方式"><option value="back">墊在文字後（透明疊加預覽）</option><option value="front">疊在前景（立繪位置確認）</option></select>
+            <label class="row" style="gap:4px">濃度<input type="range" class="ref-alpha" min="10" max="100" value="75" aria-label="參考圖不透明度"></label>
           </div>
         </div>
         <div class="fields" style="margin-top:10px">
@@ -307,9 +307,9 @@
           <button id="btnMOV">透明 MOV（保留透明背景）</button><button id="btnMOVT">只輸出歌詞的透明 MOV</button><button id="btnMP4" class="primary">輸出 MP4</button>
           <button id="btnMP4File" class="mp4file" hidden title="先選擇要儲存的檔案，直接寫入該檔案。長歌曲或 1080p 以上因瀏覽器記憶體不足而失敗時使用（Chrome / Edge）">MP4（大型影片用，直接存成檔案）</button>
           <button id="btnPNG">PNG 序列圖（ZIP）</button>
-          <button id="btnPNGA">微光 PNG（ZIP，無背景）</button>
+          <button id="btnPNGA">透明 PNG（ZIP，無背景）</button>
           <button id="btnLRC" title="輸出附有每行開始時間的歌詞（.lrc）。選擇了輸出範圍時，只輸出那些行，時間從影片開頭算起">歌詞（LRC）</button>
-          <button id="btnPNGL" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為微光 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">微光 PNG 前景／後景（ZIP）</button>
+          <button id="btnPNGL" title="將後景（背景圖形與歌詞後方的裝飾）和前景（歌詞及其裝飾、殘影）分別輸出為透明 PNG，存放在不同資料夾（back / front）。全畫面效果會同時套用在兩者，把前景疊在後景上就是一般的畫面。">透明 PNG 前景／後景（ZIP）</button>
         </div>
         <div class="exp-box" hidden style="margin-top:12px">
           <button class="exp-share primary" hidden>分享並儲存</button>

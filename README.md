@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.16.0-8f9bff" alt="版本 v0.16.0">
+  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.16.1-8f9bff" alt="版本 v0.16.1">
   <img src="https://img.shields.io/badge/%E5%85%8D%E5%AE%89%E8%A3%9D-%E9%96%8B%E5%95%9F%E5%8D%B3%E7%94%A8-1b1b2e" alt="免安裝，開啟即用">
   <img src="https://img.shields.io/badge/%E6%AD%8C%E6%9B%B2%E8%88%87%E5%9C%96%E7%89%87-%E4%B8%8D%E4%B8%8A%E5%82%B3-b07cff" alt="歌曲與圖片不上傳">
   <img src="https://img.shields.io/badge/%E6%94%AF%E6%8F%B4-%E9%80%8F%E6%98%8E%20MOV-1b1b2e" alt="支援透明 MOV">

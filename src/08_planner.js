@@ -779,6 +779,9 @@ J.plan = (project, audio) => {
   { const n = {}; plan.cuts.forEach(c => { c.k = n[c.line] = (n[c.line] ?? -1) + 1; const o = (project.overrides || {})[c.line < 0 ? 'title' : c.line]; if (o && o.el && Object.keys(o.el).length) c.el = o.el; }); }
   plan.textColor = (project.colors && project.colors.allFg && !plan.keyBg && project.colors.allFg) || null;
   if (J.layersPlan) plan.layers = J.layersPlan(project);
+  // 影片圖層比歌詞長時，整首跟著延長到影片播完；有匯入歌曲時以歌曲長度為準
+  plan.baseDuration = plan.duration; plan.fitVideo = !(audio && audio.duration);
+  if (plan.layers && plan.fitVideo) plan.duration = J.layersEnd(plan.layers, plan.duration);
   if (project.whole) plan.events = plan.events.filter(e => e.type !== 'shake');
   plan.events.sort((a, b) => a.t - b.t);
   plan.energy = audio && audio.energy ? audio.energy : null;

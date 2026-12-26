@@ -13,6 +13,7 @@ ff(*SRC, '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', 
 ff(*SRC, '-c:v', 'png', f'{T}/png.mov'); ff(*SRC, '-c:v', 'qtrle', '-pix_fmt', 'argb', f'{T}/rle.mov'); ff(*SRC, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '3M', f'{T}/alpha.webm')
 ff('-f', 'lavfi', '-i', 'color=blue:s=640x360:d=1:r=24', '-c:v', 'libx265', '-tag:v', 'hvc1', f'{T}/hevc.mov')
 ff('-f', 'lavfi', '-i', 'color=#00c040:s=1920x1080', '-frames:v', '1', f'{T}/green.png'); ff('-f', 'lavfi', '-i', 'color=#ff0000:s=300x300', '-frames:v', '1', f'{T}/red.png')
+ff('-f', 'lavfi', '-i', "color=black:s=320x180:r=12:d=30,format=rgba,geq=r=255:g=0:b=0:a='if(lt(X,160),255,0)'", '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', f'{T}/long.mov')
 LYR = '晚風把影子拉成一條線\n口袋裡還藏著一封信\n現在追上去還來得及嗎\n微光也要燒到最後'
 JS = r"""window.X = {
   px(t, o = {}) { const S = J.ui, c = document.createElement('canvas'); c.width = 480; c.height = Math.round(480 * S.plan.H / S.plan.W); const x = c.getContext('2d', { willReadFrequently: true }); S.renderer.frame(x, S.plan, t ?? S.t, Object.assign({ scale: 480 / S.plan.W, noPost: true }, o)); return x.getImageData(0, 0, c.width, c.height); },
@@ -51,6 +52,18 @@ async def main():
             if bad: await g.screenshot(path=f'{T}/fail{len(res)}.png'); print('     ', f'{T}/fail{len(res)}.png', loc)
             await g.context.close()
 
+        async def t(g):
+            d0 = await ev(g, 'J.ui.plan.duration'); await addfile(g, 'long.mov', 1500); i = await ev(g, 'X.it()'); d1 = await ev(g, 'J.ui.plan.duration'); r = await ev(g, 'X.count(X.red, 28)')
+            await pick_text(g); q = await pick_text(g); await dragto(g, await view(g, *q), await view(g, q[0], q[1] - .1)); moved = await ev(g, "!!Object.values(J.ui.project.overrides).find(o => o.el && o.el.text && o.el.text.y)")
+            await ev(g, "J.uiApi.seek(0)"); await g.click('#btnPlay'); await g.wait_for_timeout(1200); t = await ev(g, 'J.ui.t'); await g.click('#btnPlay')
+            await ev(g, "J.editor.select({ t: 'item', id: X.ids()[0] })"); await g.keyboard.press('Delete'); await g.wait_for_timeout(200); d2 = await ev(g, 'J.ui.plan.duration')
+            return i['t0'] == 0 and abs(d1 - 30) < .1 and d0 < 25 and r > 20000 and moved and t > .4 and abs(d2 - d0) < .01
+        await case('透明 MOV 比歌詞長：從頭放到影片播完，歌詞可以疊在上面改', t)
+        async def t(g):
+            await ev(g, "document.getElementById('btnTour').click()"); await g.wait_for_timeout(300); ok = []
+            for _ in range(6): ok.append(await ev(g, "(() => { const r = document.querySelector('.tour-spot').getBoundingClientRect(), s = document.querySelector('.col-stage').getBoundingClientRect(), n = document.querySelector('.tour-step').textContent[0]; return n === '3' || n === '6' || r.top >= s.bottom - 8 || r.right <= s.left + 8 || r.left >= s.right - 8; })()")); await g.click('.tour-next'); await g.wait_for_timeout(200)
+            return all(ok)
+        await case('使用導覽：窄視窗也會框在正確的位置', t, vp=(1040, 992))
         async def t(g):
             await pick_text(g); s = await ev(g, 'J.editor.sel'); m0 = await ev(g, 'X.mean(X.white)'); q = await ev(g, "(() => { const f = J.editor.boxOf(J.editor.sel).b; return [(f.x0 + f.x1) / 2 / J.ui.plan.W, (f.y0 + f.y1) / 2 / J.ui.plan.H]; })()"); q = await pick_text(g)
             await dragto(g, await view(g, *q), await view(g, q[0] + .1, q[1] - .12)); m1 = await ev(g, 'X.mean(X.white)'); oth = await ev(g, "Object.keys(J.ui.project.overrides).join()")
